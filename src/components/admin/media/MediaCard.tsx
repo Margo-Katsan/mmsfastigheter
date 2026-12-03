@@ -61,6 +61,14 @@ export function MediaCard({
 
   return (
     <article className="min-w-0 overflow-hidden rounded-card border border-border bg-surface shadow-card">
+      {asset.deletionPending && (
+  <div
+    role="status"
+    className="border-b border-amber-200 bg-amber-50 px-4 py-3 text-xs font-medium text-amber-800"
+  >
+    Väntar på borttagning
+  </div>
+)}
       <div className="relative aspect-[4/3] overflow-hidden border-b border-border bg-background">
         <Image
           src={asset.url}
@@ -118,7 +126,9 @@ export function MediaCard({
               setAlt(event.target.value)
             }
             maxLength={300}
-            disabled={pending}
+            disabled={
+  pending || asset.deletionPending
+}
             className="h-10 w-full rounded-button border border-border bg-surface px-3 text-xs"
           />
 
@@ -126,7 +136,7 @@ export function MediaCard({
             type="submit"
             size="sm"
             variant="outline"
-            disabled={pending}
+            disabled={asset.deletionPending}
             className="w-full"
           >
             <Save size={15} />
@@ -194,5 +204,6 @@ export function MediaCard({
         )}
       </div>
     </article>
+    
   );
 }

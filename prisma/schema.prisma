@@ -155,6 +155,8 @@ model MediaAsset {
   alt    String?
 
   createdAt DateTime @default(now())
+
+  deletionPending Boolean @default(false)
 }
 
 model User {
