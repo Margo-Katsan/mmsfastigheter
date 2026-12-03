@@ -26,13 +26,13 @@ export const adminNavigation = [
     label: "Projekt",
     href: "/admin/projekt",
     icon: HardHat,
-    enabled: false,
+    enabled: true,
   },
   {
     label: "Medarbetare",
     href: "/admin/medarbetare",
     icon: Users,
-    enabled: false,
+    enabled: true,
   },
   {
     label: "Kontaktuppgifter",
