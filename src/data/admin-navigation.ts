@@ -32,7 +32,7 @@ export const adminNavigation = [
     label: "Medarbetare",
     href: "/admin/medarbetare",
     icon: Users,
-    enabled: false,
+    enabled: true,
   },
   {
     label: "Kontaktuppgifter",

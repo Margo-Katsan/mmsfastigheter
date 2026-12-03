@@ -88,23 +88,25 @@ model PropertyImage {
 }
 
 model TeamMember {
-  id          String  @id @default(cuid())
-  slug        String  @unique
+  id          String   @id @default(cuid())
+  slug        String   @unique
+
   name        String
   role        String
-  description String? @db.Text
+  description String?  @db.Text
 
-  phone     String?
-  phoneHref String?
-  email     String?
-  imageUrl  String?
-  imageKey  String?
+  phone       String?
+  phoneHref   String?
+  email       String?
 
-  sortOrder Int     @default(0)
-  isActive  Boolean @default(true)
+  imageUrl    String?
+  imageKey    String?
 
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
+  sortOrder   Int      @default(0)
+  isActive    Boolean  @default(true)
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
 }
 
 model SiteSettings {
