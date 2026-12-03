@@ -61,7 +61,7 @@ export const teamSchema = z.object({
       "Ange en giltig e-postadress."
     ),
 
-  imageUrl: z.string().max(500),
+  imageUrl: z.string().trim().max(1000),
 
   sortOrder: z.coerce
     .number()

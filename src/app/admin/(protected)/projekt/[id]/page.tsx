@@ -16,6 +16,7 @@ import {
 import {
   ProjectForm,
 } from "@/components/admin/projects/ProjectForm";
+import { getMediaOptions } from "@/lib/admin/media";
 
 export const metadata: Metadata = {
   title: "Redigera projekt",
@@ -33,6 +34,7 @@ async function EditProjectContent({
   const { id } = await params;
 
   const project = await getAdminProject(id);
+  const mediaAssets = await getMediaOptions();
 
   if (!project) {
     notFound();
@@ -57,6 +59,7 @@ async function EditProjectContent({
       <ProjectForm
         key={project.id}
         project={project}
+        mediaAssets={mediaAssets}
       />
     </>
   );

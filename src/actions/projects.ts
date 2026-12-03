@@ -10,6 +10,12 @@ import {
   requireAdmin,
 } from "@/lib/auth/session";
 
+import { resolveImage } from "@/lib/media/resolve-image";
+
+import {
+  projectImageOptions,
+} from "@/data/admin-project-options";
+
 import { createSlug } from "@/lib/validations/property";
 import { projectSchema } from "@/lib/validations/project";
 
@@ -66,6 +72,8 @@ function parseProjectForm(formData: FormData) {
 function revalidateProjectPages() {
   revalidatePath("/admin");
   revalidatePath("/admin/projekt");
+  revalidatePath("/admin/media");
+
   revalidatePath("/projekt");
   revalidatePath("/projekt/[slug]", "page");
   revalidatePath("/");
@@ -79,6 +87,47 @@ function isDuplicateSlug(error: unknown) {
     "code" in error &&
     error.code === "P2002"
   );
+}
+
+function handleProjectError(
+  error: unknown,
+  fallbackMessage: string
+): ProjectActionState {
+  if (
+    error instanceof Error &&
+    error.message === "INVALID_MEDIA_IMAGE"
+  ) {
+    return {
+      error: "Den valda bilden finns inte.",
+      errors: {
+        image: ["Välj en annan bild."],
+      },
+    };
+  }
+
+  if (isDuplicateSlug(error)) {
+    return {
+      error: "Webbadressen används redan.",
+      errors: {
+        slug: ["Välj en annan webbadress."],
+      },
+    };
+  }
+
+  if (
+    error instanceof Error &&
+    error.message === "PROJECT_NOT_FOUND"
+  ) {
+    return {
+      error: "Projektet finns inte.",
+    };
+  }
+
+  console.error("Project operation failed.");
+
+  return {
+    error: fallbackMessage,
+  };
 }
 
 export async function createProject(
@@ -100,54 +149,59 @@ export async function createProject(
   const { image, ...data } = validation.data;
 
   try {
-    await prisma.property.create({
-      data: {
-        ...data,
+    await prisma.$transaction(async (tx) => {
+      const selectedImage = await resolveImage(
+        tx,
+        image,
+        projectImageOptions
+      );
 
-        kind: "PROJECT",
-        status: "PROJECT",
+      await tx.property.create({
+        data: {
+          ...data,
 
-        locationSlug: createSlug(data.location),
+          kind: "PROJECT",
+          status: "PROJECT",
 
-        contactText: data.contactText || null,
-        ctaLabel: data.ctaLabel || null,
+          locationSlug: createSlug(data.location),
 
-        apartmentsApproximate:
-          data.apartments !== null &&
-          data.apartmentsApproximate,
+          contactText: data.contactText || null,
+          ctaLabel: data.ctaLabel || null,
 
-        publishedAt:
-          data.publicationStatus === "PUBLISHED"
-            ? new Date()
-            : null,
+          apartmentsApproximate:
+            data.apartments !== null &&
+            data.apartmentsApproximate,
 
-        images: image
-          ? {
-              create: {
-                url: image,
-                alt: `${data.title} – ${data.location}`,
-                isPrimary: true,
-                sortOrder: 0,
-              },
-            }
-          : undefined,
-      },
+          publishedAt:
+            data.publicationStatus === "PUBLISHED"
+              ? new Date()
+              : null,
+
+          images: selectedImage
+            ? {
+                create: {
+                  url: selectedImage.url,
+
+                  storageKey:
+                    selectedImage.storageKey,
+
+                  alt:
+                    selectedImage.alt ||
+                    `${data.title} – ${data.location}`,
+
+                  isPrimary: true,
+                  sortOrder: 0,
+                },
+              }
+            : undefined,
+        },
+      });
     });
   } catch (error) {
-    if (isDuplicateSlug(error)) {
-      return {
-        error: "Webbadressen används redan.",
-        errors: {
-          slug: ["Välj en annan webbadress."],
-        },
-      };
-    }
-
-    console.error("Project creation failed.");
-
-    return {
-      error: "Projektet kunde inte skapas.",
-    };
+    return handleProjectError(
+      error,
+      "Projektet kunde inte skapas."
+    );
   }
 
   revalidateProjectPages();
@@ -184,8 +238,28 @@ export async function updateProject(
       });
 
       if (!existing) {
-        throw new Error("Project not found.");
+        throw new Error("PROJECT_NOT_FOUND");
       }
+
+      const primaryImage =
+        await tx.propertyImage.findFirst({
+          where: {
+            propertyId: id,
+          },
+
+          orderBy: [
+            { isPrimary: "desc" },
+            { sortOrder: "asc" },
+            { id: "asc" },
+          ],
+        });
+
+      const selectedImage = await resolveImage(
+        tx,
+        image,
+        projectImageOptions,
+        primaryImage?.url
+      );
 
       await tx.property.update({
         where: {
@@ -214,59 +288,51 @@ export async function updateProject(
         },
       });
 
-      const primaryImage =
-        await tx.propertyImage.findFirst({
-          where: {
-            propertyId: id,
-          },
+      if (selectedImage) {
+        const imageData = {
+          url: selectedImage.url,
 
-          orderBy: [
-            { isPrimary: "desc" },
-            { sortOrder: "asc" },
-            { id: "asc" },
-          ],
-        });
+          storageKey:
+            selectedImage.storageKey,
 
-      if (image && primaryImage) {
-        await tx.propertyImage.update({
-          where: {
-            id: primaryImage.id,
-          },
+          alt:
+            selectedImage.alt ||
+            `${data.title} – ${data.location}`,
 
-          data: {
-            url: image,
-            alt: `${data.title} – ${data.location}`,
-            isPrimary: true,
+          isPrimary: true,
+        };
 
-            storageKey:
-              primaryImage.url === image
-                ? primaryImage.storageKey
-                : null,
-          },
-        });
-
-        await tx.propertyImage.updateMany({
-          where: {
-            propertyId: id,
-            id: {
-              not: primaryImage.id,
+        if (primaryImage) {
+          await tx.propertyImage.update({
+            where: {
+              id: primaryImage.id,
             },
-          },
 
-          data: {
-            isPrimary: false,
-          },
-        });
-      } else if (image) {
-        await tx.propertyImage.create({
-          data: {
-            propertyId: id,
-            url: image,
-            alt: `${data.title} – ${data.location}`,
-            isPrimary: true,
-            sortOrder: 0,
-          },
-        });
+            data: imageData,
+          });
+
+          await tx.propertyImage.updateMany({
+            where: {
+              propertyId: id,
+
+              id: {
+                not: primaryImage.id,
+              },
+            },
+
+            data: {
+              isPrimary: false,
+            },
+          });
+        } else {
+          await tx.propertyImage.create({
+            data: {
+              propertyId: id,
+              ...imageData,
+              sortOrder: 0,
+            },
+          });
+        }
       } else if (primaryImage) {
         await tx.propertyImage.delete({
           where: {
@@ -276,20 +342,10 @@ export async function updateProject(
       }
     });
   } catch (error) {
-    if (isDuplicateSlug(error)) {
-      return {
-        error: "Webbadressen används redan.",
-        errors: {
-          slug: ["Välj en annan webbadress."],
-        },
-      };
-    }
-
-    console.error("Project update failed.");
-
-    return {
-      error: "Projektet kunde inte uppdateras.",
-    };
+    return handleProjectError(
+      error,
+      "Projektet kunde inte uppdateras."
+    );
   }
 
   revalidateProjectPages();
@@ -317,10 +373,11 @@ export async function deleteProject(
         kind: "PROJECT",
       },
     });
-  } catch {
-    return {
-      error: "Projektet kunde inte tas bort.",
-    };
+  } catch (error) {
+    return handleProjectError(
+      error,
+      "Projektet kunde inte tas bort."
+    );
   }
 
   revalidateProjectPages();

@@ -16,6 +16,7 @@ import {
 import {
   TeamForm,
 } from "@/components/admin/team/TeamForm";
+import { getMediaOptions } from "@/lib/admin/media";
 
 export const metadata: Metadata = {
   title: "Redigera medarbetare",
@@ -33,6 +34,7 @@ async function EditTeamMemberContent({
   const { id } = await params;
 
   const member = await getAdminTeamMember(id);
+  const mediaAssets = await getMediaOptions();
 
   if (!member) {
     notFound();
@@ -57,6 +59,7 @@ async function EditTeamMemberContent({
       <TeamForm
         key={member.id}
         member={member}
+        mediaAssets={mediaAssets}
       />
     </>
   );

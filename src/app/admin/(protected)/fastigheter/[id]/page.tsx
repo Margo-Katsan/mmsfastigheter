@@ -16,6 +16,7 @@ import {
 import {
   PropertyForm,
 } from "@/components/admin/properties/PropertyForm";
+import { getMediaOptions } from "@/lib/admin/media";
 
 export const metadata: Metadata = {
   title: "Redigera fastighet",
@@ -32,7 +33,11 @@ async function EditPropertyContent({
 }: Props) {
   const { id } = await params;
 
-  const property = await getAdminProperty(id);
+  const [property, mediaAssets] =
+  await Promise.all([
+    getAdminProperty(id),
+    getMediaOptions(),
+  ]);
 
   if (!property) {
     notFound();
@@ -56,6 +61,7 @@ async function EditPropertyContent({
 
       <PropertyForm
         key={property.id}
+        mediaAssets={mediaAssets}
         property={{
           id: property.id,
           slug: property.slug,

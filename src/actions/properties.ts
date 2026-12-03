@@ -6,6 +6,14 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 
 import {
+  resolveImage,
+} from "@/lib/media/resolve-image";
+
+import {
+  propertyImageOptions,
+} from "@/data/admin-property-options";
+
+import {
   requireUser,
   requireAdmin,
 } from "@/lib/auth/session";
@@ -100,7 +108,13 @@ export async function createProperty(
   const { image, ...data } = validation.data;
 
   try {
+    const selectedImage = await resolveImage(
+  prisma,
+  image,
+  propertyImageOptions
+);
     await prisma.property.create({
+      
       data: {
         ...data,
 
@@ -116,16 +130,23 @@ export async function createProperty(
             ? new Date()
             : null,
 
-        images: image
-          ? {
-              create: {
-                url: image,
-                alt: `${data.title} – ${data.location}`,
-                isPrimary: true,
-                sortOrder: 0,
-              },
-            }
-          : undefined,
+        images: selectedImage
+  ? {
+      create: {
+        url: selectedImage.url,
+
+        storageKey:
+          selectedImage.storageKey,
+
+        alt:
+          selectedImage.alt ||
+          `${data.title} – ${data.location}`,
+
+        isPrimary: true,
+        sortOrder: 0,
+      },
+    }
+  : undefined,
       },
     });
   } catch (error) {
@@ -208,64 +229,91 @@ export async function updateProperty(
       });
 
       const primaryImage =
-        await tx.propertyImage.findFirst({
-          where: {
-            propertyId: id,
-            isPrimary: true,
-          },
-        });
+  await tx.propertyImage.findFirst({
+    where: {
+      propertyId: id,
+    },
 
-      if (image) {
-        if (primaryImage) {
-          await tx.propertyImage.update({
-            where: {
-              id: primaryImage.id,
-            },
+    orderBy: [
+      { isPrimary: "desc" },
+      { sortOrder: "asc" },
+      { id: "asc" },
+    ],
+  });
 
-            data: {
-              url: image,
-              alt: `${data.title} – ${data.location}`,
-              storageKey:
-                primaryImage.url === image
-                  ? primaryImage.storageKey
-                  : null,
-            },
-          });
-        } else {
-          await tx.propertyImage.create({
-            data: {
-              propertyId: id,
-              url: image,
-              alt: `${data.title} – ${data.location}`,
-              isPrimary: true,
-              sortOrder: 0,
-            },
-          });
-        }
-      } else {
-        await tx.propertyImage.deleteMany({
-          where: {
-            propertyId: id,
-            isPrimary: true,
-          },
-        });
-      }
+const selectedImage = await resolveImage(
+  tx,
+  image,
+  propertyImageOptions,
+  primaryImage?.url
+);
+
+if (selectedImage) {
+  const imageData = {
+    url: selectedImage.url,
+
+    storageKey:
+      selectedImage.storageKey,
+
+    alt:
+      selectedImage.alt ||
+      `${data.title} – ${data.location}`,
+
+    isPrimary: true,
+  };
+
+  if (primaryImage) {
+    await tx.propertyImage.update({
+      where: {
+        id: primaryImage.id,
+      },
+
+      data: imageData,
+    });
+
+    await tx.propertyImage.updateMany({
+      where: {
+        propertyId: id,
+
+        id: {
+          not: primaryImage.id,
+        },
+      },
+
+      data: {
+        isPrimary: false,
+      },
+    });
+  } else {
+    await tx.propertyImage.create({
+      data: {
+        propertyId: id,
+        ...imageData,
+        sortOrder: 0,
+      },
+    });
+  }
+} else if (primaryImage) {
+  await tx.propertyImage.delete({
+    where: {
+      id: primaryImage.id,
+    },
+  });
+}
     });
   } catch (error) {
-    if (isDuplicateSlug(error)) {
-      return {
-        error: "Webbadressen används redan.",
-        errors: {
-          slug: ["Välj en annan webbadress."],
-        },
-      };
-    }
+    if (
+  error instanceof Error &&
+  error.message === "INVALID_MEDIA_IMAGE"
+) {
+  return {
+    error: "Den valda bilden finns inte.",
 
-    console.error("Property update failed.");
-
-    return {
-      error: "Fastigheten kunde inte uppdateras.",
-    };
+    errors: {
+      image: ["Välj en annan bild."],
+    },
+  };
+}
   }
 
   revalidatePropertyPages();

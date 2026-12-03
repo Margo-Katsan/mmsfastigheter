@@ -1,4 +1,7 @@
 import { Suspense } from "react";
+import {
+  getMediaOptions,
+} from "@/lib/admin/media";
 import type { Metadata } from "next";
 import Link from "next/link";
 
@@ -20,6 +23,7 @@ export const metadata: Metadata = {
 
 async function NewProjectContent() {
   await requireUser();
+  const mediaAssets = await getMediaOptions();
 
   return (
     <>
@@ -37,7 +41,7 @@ async function NewProjectContent() {
         description="Lägg till ett nytt utvecklingsprojekt."
       />
 
-      <ProjectForm />
+      <ProjectForm mediaAssets={mediaAssets}/>
     </>
   );
 }

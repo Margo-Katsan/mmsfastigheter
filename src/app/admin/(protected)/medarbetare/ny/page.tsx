@@ -2,6 +2,10 @@ import { Suspense } from "react";
 import type { Metadata } from "next";
 import Link from "next/link";
 
+import {
+  getMediaOptions,
+} from "@/lib/admin/media";
+
 import { ArrowLeft } from "lucide-react";
 
 import { requireUser } from "@/lib/auth/session";
@@ -21,6 +25,8 @@ export const metadata: Metadata = {
 async function NewTeamMemberContent() {
   await requireUser();
 
+  const mediaAssets = await getMediaOptions();
+
   return (
     <>
       <Link
@@ -37,7 +43,7 @@ async function NewTeamMemberContent() {
         description="Lägg till en ny medarbetare och fyll i kontaktuppgifterna."
       />
 
-      <TeamForm />
+      <TeamForm mediaAssets={mediaAssets}/>
     </>
   );
 }

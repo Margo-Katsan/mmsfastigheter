@@ -19,6 +19,14 @@ import {
 } from "@/actions/team";
 
 import {
+  MediaPicker,
+} from "@/components/admin/media/MediaPicker";
+
+import type {
+  MediaOption,
+} from "@/types/admin-media";
+
+import {
   teamImageOptions,
 } from "@/data/admin-team-options";
 
@@ -79,8 +87,10 @@ function Field({
 
 export function TeamForm({
   member,
+  mediaAssets,
 }: {
   member?: AdminTeamMember;
+  mediaAssets: MediaOption[];
 }) {
   const isEditing = Boolean(member);
 
@@ -293,33 +303,25 @@ export function TeamForm({
               </p>
             </div>
 
-            <Field
-              name="imageUrl"
-              label="Välj profilbild"
-              error={errors?.imageUrl}
-            >
-              <select
-                id="imageUrl"
-                name="imageUrl"
-                value={values.imageUrl}
-                onChange={(event) =>
-                  changeValue(
-                    "imageUrl",
-                    event.target.value
-                  )
-                }
-                className={inputClassName}
-              >
-                {imageOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <MediaPicker
+  name="imageUrl"
+  value={values.imageUrl}
+  onChange={(url) =>
+    changeValue("imageUrl", url)
+  }
+  assets={mediaAssets}
+  legacyOptions={imageOptions}
+  disabled={pending}
+/>
+
+{errors?.imageUrl?.[0] && (
+  <p
+    role="alert"
+    className="text-xs text-red-600"
+  >
+    {errors.imageUrl[0]}
+  </p>
+)}
 
             <p className="text-xs leading-relaxed text-muted">
               Uppladdning av nya profilbilder
