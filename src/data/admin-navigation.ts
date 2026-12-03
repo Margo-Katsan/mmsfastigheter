@@ -56,7 +56,8 @@ export const adminNavigation = [
     label: "Inställningar",
     href: "/admin/installningar",
     icon: Settings,
-    enabled: false,
+    enabled: true,
+    adminOnly: true,
   },
   {
     label: "Säkerhet",
