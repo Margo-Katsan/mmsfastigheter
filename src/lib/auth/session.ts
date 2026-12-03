@@ -1,11 +1,15 @@
 import "server-only";
 
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 
 import { auth } from "@/auth";
 import { prisma } from "@/lib/prisma";
 
 export async function requireUser() {
+  // Wait for an incoming request before authentication.
+  await connection();
+
   const session = await auth();
 
   if (
