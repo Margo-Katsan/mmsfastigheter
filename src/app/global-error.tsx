@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect } from "react";
 
 type GlobalErrorProps = {
@@ -120,22 +121,17 @@ export default function GlobalError({
             </button>
 
             <div style={{ marginTop: "24px" }}>
-              <button
-                type="button"
-                onClick={() =>
-                  window.location.assign("/")
-                }
-                style={{
-                  border: 0,
-                  background: "transparent",
-                  color: "#193c2f",
-                  fontSize: "14px",
-                  textDecoration: "underline",
-                  cursor: "pointer",
-                }}
-              >
-                Till startsidan
-              </button>
+              <Link
+  href="/"
+  style={{
+    color: "#193c2f",
+    fontSize: "14px",
+    textDecoration: "underline",
+    cursor: "pointer",
+  }}
+>
+  Till startsidan
+</Link>
             </div>
           </div>
         </main>
