@@ -8,6 +8,12 @@ import {
 
 import { getAdminMedia } from "@/lib/admin/media";
 
+import { Suspense } from "react";
+
+import {
+  MediaUsage,
+} from "./MediaUsage";
+
 import {
   AdminPageHeading,
 } from "@/components/admin/ui/AdminPageHeading";
@@ -147,11 +153,23 @@ export async function MediaLibrary({
       ) : (
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {assets.map((asset) => (
-            <MediaCard
-              key={asset.id}
-              asset={asset}
-            />
-          ))}
+  <div
+    key={asset.id}
+    className="min-w-0 space-y-3"
+  >
+    <MediaCard asset={asset} />
+
+    <Suspense
+      fallback={
+        <p className="text-xs text-muted">
+          Kontrollerar användning...
+        </p>
+      }
+    >
+      <MediaUsage id={asset.id} />
+    </Suspense>
+  </div>
+))}
         </div>
       )}
 

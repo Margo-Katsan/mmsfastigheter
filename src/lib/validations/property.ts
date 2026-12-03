@@ -100,11 +100,8 @@ export const propertySchema = z.object({
     .min(0)
     .max(10000),
 
-  image: z.string().max(500).refine(
-    (value) =>
-      propertyImageOptions.some(
-        (option) => option.value === value
-      ),
-    "Välj en giltig bild."
-  ),
+  image: z
+  .string()
+  .trim()
+  .max(1000),
 });

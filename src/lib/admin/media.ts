@@ -75,3 +75,74 @@ export async function getMediaOptions() {
     },
   });
 }
+
+export async function getMediaUsage(id: string) {
+  await requireUser();
+
+  const asset = await prisma.mediaAsset.findUnique({
+    where: {
+      id,
+    },
+
+    select: {
+      url: true,
+      storageKey: true,
+    },
+  });
+
+  if (!asset) {
+    return null;
+  }
+
+  const [
+    properties,
+    projects,
+    teamMembers,
+  ] = await Promise.all([
+    prisma.propertyImage.count({
+      where: {
+        OR: [
+          { url: asset.url },
+          { storageKey: asset.storageKey },
+        ],
+
+        property: {
+          kind: "PROPERTY",
+        },
+      },
+    }),
+
+    prisma.propertyImage.count({
+      where: {
+        OR: [
+          { url: asset.url },
+          { storageKey: asset.storageKey },
+        ],
+
+        property: {
+          kind: "PROJECT",
+        },
+      },
+    }),
+
+    prisma.teamMember.count({
+      where: {
+        OR: [
+          { imageUrl: asset.url },
+          { imageKey: asset.storageKey },
+        ],
+      },
+    }),
+  ]);
+
+  return {
+    properties,
+    projects,
+    teamMembers,
+
+    total:
+      properties +
+      projects +
+      teamMembers,
+  };
+}

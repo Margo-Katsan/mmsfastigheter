@@ -10,6 +10,8 @@ import {
   requireAdmin,
 } from "@/lib/auth/session";
 
+import { resolveImage } from "@/lib/media/resolve-image";
+
 import { createSlug } from "@/lib/validations/property";
 
 import {
@@ -51,26 +53,67 @@ function parseTeamForm(formData: FormData) {
   });
 }
 
-function isAllowedImage(
-  imageUrl: string,
-  currentImage?: string | null
-) {
-  return (
-    imageUrl === currentImage ||
-    teamImageOptions.some(
-      (option) => option.value === imageUrl
-    )
-  );
-}
-
 function revalidateTeamPages() {
   revalidatePath("/admin");
-
   revalidatePath("/admin/medarbetare");
+  revalidatePath("/admin/media");
 
   // Public pages will use these updates
   // after database integration.
   revalidatePath("/", "layout");
+}
+
+function isDuplicateSlug(error: unknown) {
+  return (
+    typeof error === "object" &&
+    error !== null &&
+    "code" in error &&
+    error.code === "P2002"
+  );
+}
+
+function handleTeamError(
+  error: unknown,
+  fallbackMessage: string
+): TeamActionState {
+  if (
+    error instanceof Error &&
+    error.message === "INVALID_MEDIA_IMAGE"
+  ) {
+    return {
+      error: "Den valda bilden finns inte.",
+
+      errors: {
+        imageUrl: ["Välj en annan bild."],
+      },
+    };
+  }
+
+  if (isDuplicateSlug(error)) {
+    return {
+      error:
+        "En medarbetare med detta namn finns redan.",
+
+      errors: {
+        name: ["Ange ett annat namn."],
+      },
+    };
+  }
+
+  if (
+    error instanceof Error &&
+    error.message === "TEAM_MEMBER_NOT_FOUND"
+  ) {
+    return {
+      error: "Medarbetaren finns inte.",
+    };
+  }
+
+  console.error("Team member operation failed.");
+
+  return {
+    error: fallbackMessage,
+  };
 }
 
 export async function createTeamMember(
@@ -84,6 +127,7 @@ export async function createTeamMember(
   if (!validation.success) {
     return {
       error: "Kontrollera formuläret.",
+
       errors:
         validation.error.flatten().fieldErrors,
     };
@@ -91,61 +135,60 @@ export async function createTeamMember(
 
   const data = validation.data;
 
-  if (!isAllowedImage(data.imageUrl)) {
-    return {
-      error: "Välj en giltig bild.",
-    };
-  }
-
   const slug = createSlug(data.name);
 
   if (!slug) {
     return {
       error: "Ange ett giltigt namn.",
+
+      errors: {
+        name: ["Ange ett giltigt namn."],
+      },
     };
   }
 
   try {
-    await prisma.teamMember.create({
-      data: {
-        slug,
+    await prisma.$transaction(async (tx) => {
+      const selectedImage = await resolveImage(
+        tx,
+        data.imageUrl,
+        teamImageOptions
+      );
 
-        name: data.name,
-        role: data.role,
+      await tx.teamMember.create({
+        data: {
+          slug,
 
-        description: data.description || null,
+          name: data.name,
+          role: data.role,
 
-        phone: data.phone || null,
+          description:
+            data.description || null,
 
-        phoneHref: data.phone
-          ? formatPhoneHref(data.phone)
-          : null,
+          phone: data.phone || null,
 
-        email: data.email || null,
+          phoneHref: data.phone
+            ? formatPhoneHref(data.phone)
+            : null,
 
-        imageUrl: data.imageUrl || null,
+          email: data.email || null,
 
-        sortOrder: data.sortOrder,
-        isActive: data.isActive,
-      },
+          imageUrl:
+            selectedImage?.url ?? null,
+
+          imageKey:
+            selectedImage?.storageKey ?? null,
+
+          sortOrder: data.sortOrder,
+          isActive: data.isActive,
+        },
+      });
     });
   } catch (error) {
-    if (
-      typeof error === "object" &&
-      error !== null &&
-      "code" in error &&
-      error.code === "P2002"
-    ) {
-      return {
-        error: "En medarbetare med detta namn finns redan.",
-      };
-    }
-
-    console.error("Team member creation failed.");
-
-    return {
-      error: "Medarbetaren kunde inte skapas.",
-    };
+    return handleTeamError(
+      error,
+      "Medarbetaren kunde inte skapas."
+    );
   }
 
   revalidateTeamPages();
@@ -165,6 +208,7 @@ export async function updateTeamMember(
   if (!validation.success) {
     return {
       error: "Kontrollera formuläret.",
+
       errors:
         validation.error.flatten().fieldErrors,
     };
@@ -173,70 +217,67 @@ export async function updateTeamMember(
   const data = validation.data;
 
   try {
-    const existing = await prisma.teamMember.findUnique({
-      where: {
-        id,
-      },
+    await prisma.$transaction(async (tx) => {
+      const existing =
+        await tx.teamMember.findUnique({
+          where: {
+            id,
+          },
 
-      select: {
-        imageUrl: true,
-        imageKey: true,
-      },
-    });
+          select: {
+            imageUrl: true,
+          },
+        });
 
-    if (!existing) {
-      return {
-        error: "Medarbetaren finns inte.",
-      };
-    }
+      if (!existing) {
+        throw new Error(
+          "TEAM_MEMBER_NOT_FOUND"
+        );
+      }
 
-    if (
-      !isAllowedImage(
+      const selectedImage = await resolveImage(
+        tx,
         data.imageUrl,
+        teamImageOptions,
         existing.imageUrl
-      )
-    ) {
-      return {
-        error: "Välj en giltig bild.",
-      };
-    }
+      );
 
-    await prisma.teamMember.update({
-      where: {
-        id,
-      },
+      await tx.teamMember.update({
+        where: {
+          id,
+        },
 
-      data: {
-        name: data.name,
-        role: data.role,
+        data: {
+          name: data.name,
+          role: data.role,
 
-        description: data.description || null,
+          description:
+            data.description || null,
 
-        phone: data.phone || null,
+          phone: data.phone || null,
 
-        phoneHref: data.phone
-          ? formatPhoneHref(data.phone)
-          : null,
-
-        email: data.email || null,
-
-        imageUrl: data.imageUrl || null,
-
-        imageKey:
-          existing.imageUrl === data.imageUrl
-            ? existing.imageKey
+          phoneHref: data.phone
+            ? formatPhoneHref(data.phone)
             : null,
 
-        sortOrder: data.sortOrder,
-        isActive: data.isActive,
-      },
-    });
-  } catch {
-    console.error("Team member update failed.");
+          email: data.email || null,
 
-    return {
-      error: "Medarbetaren kunde inte uppdateras.",
-    };
+          imageUrl:
+            selectedImage?.url ?? null,
+
+          imageKey:
+            selectedImage?.storageKey ?? null,
+
+          sortOrder: data.sortOrder,
+          isActive: data.isActive,
+        },
+      });
+    });
+  } catch (error) {
+    return handleTeamError(
+      error,
+      "Medarbetaren kunde inte uppdateras."
+    );
   }
 
   revalidateTeamPages();
@@ -263,10 +304,11 @@ export async function deleteTeamMember(
         id,
       },
     });
-  } catch {
-    return {
-      error: "Medarbetaren kunde inte tas bort.",
-    };
+  } catch (error) {
+    return handleTeamError(
+      error,
+      "Medarbetaren kunde inte tas bort."
+    );
   }
 
   revalidateTeamPages();

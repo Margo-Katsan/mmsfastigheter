@@ -17,6 +17,14 @@ import {
 
 import { createSlug } from "@/lib/validations/property";
 
+import {
+  MediaPicker,
+} from "@/components/admin/media/MediaPicker";
+
+import type {
+  MediaOption,
+} from "@/types/admin-media";
+
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { PropertyImage } from "@/components/ui/PropertyImage";
 
@@ -75,8 +83,10 @@ function Field({
 
 export function PropertyForm({
   property,
+  mediaAssets,
 }: {
   property?: AdminProperty;
+  mediaAssets: MediaOption[];
 }) {
   const isEditing = Boolean(property);
 
@@ -475,30 +485,25 @@ export function PropertyForm({
               )}
             </div>
 
-            <Field
-              name="image"
-              label="Välj bild"
-              error={errors?.image}
-            >
-              <select
-                id="image"
-                name="image"
-                value={values.image}
-                onChange={(event) =>
-                  changeValue("image", event.target.value)
-                }
-                className={inputClassName}
-              >
-                {propertyImageOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <MediaPicker
+  name="image"
+  value={values.image}
+  onChange={(url) =>
+    changeValue("image", url)
+  }
+  assets={mediaAssets}
+  legacyOptions={propertyImageOptions}
+  disabled={pending}
+/>
+
+{errors?.image?.[0] && (
+  <p
+    role="alert"
+    className="text-xs text-red-600"
+  >
+    {errors.image[0]}
+  </p>
+)}
 
             <p className="text-xs leading-relaxed text-muted">
               Uppladdning av nya bilder kommer i

@@ -11,6 +11,9 @@ import {
 } from "@/components/admin/ui/AdminPageHeading";
 
 import {
+  getMediaOptions,
+} from "@/lib/admin/media";
+import {
   PropertyForm,
 } from "@/components/admin/properties/PropertyForm";
 
@@ -20,6 +23,7 @@ export const metadata: Metadata = {
 
 async function NewPropertyContent() {
   await requireUser();
+  const mediaAssets = await getMediaOptions();
 
   return (
     <>
@@ -37,7 +41,9 @@ async function NewPropertyContent() {
         description="Lägg till en ny fastighet i fastighetsregistret."
       />
 
-      <PropertyForm />
+      <PropertyForm
+  mediaAssets={mediaAssets}
+/>
     </>
   );
 }

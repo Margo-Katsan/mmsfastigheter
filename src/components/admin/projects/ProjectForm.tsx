@@ -17,6 +17,13 @@ import {
 import { createSlug } from "@/lib/validations/property";
 
 import {
+  MediaPicker,
+} from "@/components/admin/media/MediaPicker";
+
+import type {
+  MediaOption,
+} from "@/types/admin-media";
+import {
   propertyTypeOptions,
   publicationStatusOptions,
 } from "@/data/admin-property-options";
@@ -81,8 +88,10 @@ function Field({
 
 export function ProjectForm({
   project,
+  mediaAssets,
 }: {
   project?: AdminProject;
+  mediaAssets: MediaOption[];
 }) {
   const isEditing = Boolean(project);
 
@@ -504,30 +513,25 @@ export function ProjectForm({
               )}
             </div>
 
-            <Field
-              name="image"
-              label="Välj projektbild"
-              error={errors?.image}
-            >
-              <select
-                id="image"
-                name="image"
-                value={values.image}
-                onChange={(event) =>
-                  changeValue("image", event.target.value)
-                }
-                className={inputClassName}
-              >
-                {projectImageOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+            <MediaPicker
+  name="image"
+  value={values.image}
+  onChange={(url) =>
+    changeValue("image", url)
+  }
+  assets={mediaAssets}
+  legacyOptions={projectImageOptions}
+  disabled={pending}
+/>
+
+{errors?.image?.[0] && (
+  <p
+    role="alert"
+    className="text-xs text-red-600"
+  >
+    {errors.image[0]}
+  </p>
+)}
 
             <p className="text-xs leading-relaxed text-muted">
               Ritningar och visualiseringar visas
