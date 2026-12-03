@@ -26,7 +26,7 @@ export const adminNavigation = [
     label: "Projekt",
     href: "/admin/projekt",
     icon: HardHat,
-    enabled: false,
+    enabled: true,
   },
   {
     label: "Medarbetare",
