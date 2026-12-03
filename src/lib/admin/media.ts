@@ -61,6 +61,10 @@ export async function getMediaOptions() {
   await requireUser();
 
   return prisma.mediaAsset.findMany({
+    where: {
+      deletionPending: false,
+    },
+
     orderBy: {
       createdAt: "desc",
     },
@@ -87,6 +91,7 @@ export async function getMediaUsage(id: string) {
     select: {
       url: true,
       storageKey: true,
+      deletionPending: true,
     },
   });
 
@@ -139,6 +144,9 @@ export async function getMediaUsage(id: string) {
     properties,
     projects,
     teamMembers,
+
+    deletionPending:
+      asset.deletionPending,
 
     total:
       properties +

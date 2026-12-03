@@ -49,9 +49,10 @@ export async function MediaLibrary({
       : "";
 
   const {
-    assets,
-    statistics,
-  } = await getAdminMedia(search);
+  assets,
+  statistics,
+  canDelete,
+} = await getAdminMedia(search);
 
   return (
     <div className="space-y-8">
@@ -166,7 +167,11 @@ export async function MediaLibrary({
         </p>
       }
     >
-      <MediaUsage id={asset.id} />
+      <MediaUsage
+  id={asset.id}
+  filename={asset.filename}
+  canDelete={canDelete}
+/>
     </Suspense>
   </div>
 ))}

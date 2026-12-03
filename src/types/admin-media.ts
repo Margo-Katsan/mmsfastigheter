@@ -12,6 +12,8 @@ export type AdminMediaAsset = {
 
   alt: string | null;
 
+  deletionPending: boolean;
+
   createdAt: Date;
 };
 

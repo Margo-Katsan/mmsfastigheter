@@ -8,13 +8,10 @@ import type {
   LegacyImageOption,
 } from "@/types/admin-media";
 
-type MediaReader = Pick<
-  Prisma.TransactionClient,
-  "mediaAsset"
->;
+import { lockMedia } from "./lock";
 
 export async function resolveImage(
-  db: MediaReader,
+  tx: Prisma.TransactionClient,
   url: string,
   legacyOptions: readonly LegacyImageOption[],
   currentUrl?: string | null
@@ -23,7 +20,9 @@ export async function resolveImage(
     return null;
   }
 
-  const asset = await db.mediaAsset.findFirst({
+  await lockMedia(tx);
+
+  const asset = await tx.mediaAsset.findFirst({
     where: {
       url,
     },
@@ -32,10 +31,15 @@ export async function resolveImage(
       url: true,
       storageKey: true,
       alt: true,
+      deletionPending: true,
     },
   });
 
   if (asset) {
+    if (asset.deletionPending) {
+      throw new Error("INVALID_MEDIA_IMAGE");
+    }
+
     return {
       url: asset.url,
       storageKey: asset.storageKey,
