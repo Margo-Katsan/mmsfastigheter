@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { UploadCloud, X, ImageIcon } from "lucide-react";
+import { UploadCloud, X } from "lucide-react";
 
 import {
   MAX_FILES,
@@ -15,24 +15,25 @@ type ImageUploadProps = {
 };
 
 function ImagePreview({ file }: { file: File }) {
-  const [url, setUrl] = useState("");
+  const imageRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
+    const image = imageRef.current;
     const objectUrl = URL.createObjectURL(file);
 
-    setUrl(objectUrl);
+    if (image) {
+      image.src = objectUrl;
+    }
 
-    return () => URL.revokeObjectURL(objectUrl);
+    return () => {
+      URL.revokeObjectURL(objectUrl);
+    };
   }, [file]);
-
-  if (!url) {
-    return <ImageIcon size={22} aria-hidden="true" />;
-  }
 
   return (
     /* eslint-disable-next-line @next/next/no-img-element */
     <img
-      src={url}
+      ref={imageRef}
       alt={file.name}
       className="size-full object-cover"
     />

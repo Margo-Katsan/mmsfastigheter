@@ -1,0 +1,165 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum PropertyKind {
+  PROPERTY
+  PROJECT
+}
+
+enum PropertyType {
+  RESIDENTIAL
+  COMMERCIAL
+  INDUSTRIAL
+  DEVELOPMENT
+}
+
+enum PropertyStatus {
+  FOR_SALE
+  FOR_RENT
+  FOR_SALE_OR_RENT
+  PROJECT
+}
+
+enum PublicationStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum UserRole {
+  ADMIN
+  EDITOR
+}
+
+model Property {
+  id                String            @id @default(cuid())
+  slug              String            @unique
+  title             String
+  location          String
+  locationSlug      String
+  kind              PropertyKind
+  type              PropertyType
+  status            PropertyStatus
+  publicationStatus PublicationStatus @default(DRAFT)
+
+  description String  @db.Text
+  contactText String? @db.Text
+  ctaLabel    String?
+
+  area                  Int?
+  apartments            Int?
+  apartmentsApproximate Boolean @default(false)
+
+  featured  Boolean @default(false)
+  sortOrder Int     @default(0)
+
+  images PropertyImage[]
+
+  publishedAt DateTime?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([kind, publicationStatus, sortOrder])
+  @@index([locationSlug])
+  @@index([type])
+  @@index([status])
+}
+
+model PropertyImage {
+  id         String @id @default(cuid())
+  propertyId String
+
+  property Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+
+  url        String
+  alt        String?
+  storageKey String?
+  isPrimary  Boolean  @default(false)
+  sortOrder  Int      @default(0)
+  createdAt  DateTime @default(now())
+
+  @@index([propertyId, sortOrder])
+}
+
+model TeamMember {
+  id          String  @id @default(cuid())
+  slug        String  @unique
+  name        String
+  role        String
+  description String? @db.Text
+
+  phone     String?
+  phoneHref String?
+  email     String?
+  imageUrl  String?
+  imageKey  String?
+
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model SiteSettings {
+  id          String @id @default("main")
+  companyName String
+  description String @db.Text
+  development String @db.Text
+
+  established  Int
+  region       String
+  propertyArea Int
+
+  generalEmail     String?
+  generalPhone     String?
+  maintenanceEmail String
+  emergencyPhone   String?
+
+  address            String?
+  postalCode         String?
+  city               String?
+  organizationNumber String?
+
+  facebookUrl  String?
+  instagramUrl String?
+  linkedinUrl  String?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model MediaAsset {
+  id         String @id @default(cuid())
+  filename   String
+  url        String
+  storageKey String @unique
+
+  mimeType String
+  size     Int
+
+  width  Int?
+  height Int?
+  alt    String?
+
+  createdAt DateTime @default(now())
+}
+
+model User {
+  id           String  @id @default(cuid())
+  email        String  @unique
+  name         String?
+  passwordHash String
+
+  role     UserRole @default(EDITOR)
+  isActive Boolean  @default(true)
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
