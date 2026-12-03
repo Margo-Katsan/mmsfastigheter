@@ -1,6 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import {
+  revalidatePath,
+  updateTag,
+} from "next/cache";
+
+import {
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/public/cache";
 
 import { prisma } from "@/lib/prisma";
 import { requireAdmin } from "@/lib/auth/session";
@@ -146,8 +153,12 @@ export async function updateContactSettings(
     };
   }
 
-  revalidatePath("/admin/kontakt");
-  revalidatePath("/", "layout");
+  updateTag(PUBLIC_CACHE_TAGS.siteSettings);
+
+revalidatePath("/admin/kontakt");
+revalidatePath("/admin/installningar");
+
+revalidatePath("/", "layout");
 
   return {
     success: true,

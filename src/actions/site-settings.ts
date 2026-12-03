@@ -1,6 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import {
+  revalidatePath,
+  updateTag,
+} from "next/cache";
+
+import {
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/public/cache";
 
 import { prisma } from "@/lib/prisma";
 
@@ -84,6 +91,8 @@ export async function updateSiteSettings(
         "Inställningarna kunde inte sparas.",
     };
   }
+
+  updateTag(PUBLIC_CACHE_TAGS.siteSettings);
 
   revalidatePath("/admin");
   revalidatePath("/admin/installningar");

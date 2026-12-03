@@ -1,22 +1,27 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import {
+  revalidatePath,
+  updateTag,
+} from "next/cache";
+
+import {
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/public/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 
 import {
-  resolveImage,
-} from "@/lib/media/resolve-image";
+  requireUser,
+  requireAdmin,
+} from "@/lib/auth/session";
+
+import { resolveImage } from "@/lib/media/resolve-image";
 
 import {
   propertyImageOptions,
 } from "@/data/admin-property-options";
-
-import {
-  requireUser,
-  requireAdmin,
-} from "@/lib/auth/session";
 
 import {
   propertySchema,
@@ -30,7 +35,6 @@ import type {
 function parseFormData(formData: FormData) {
   const title = String(formData.get("title") ?? "");
   const location = String(formData.get("location") ?? "");
-
   const slug = String(formData.get("slug") ?? "");
 
   return propertySchema.safeParse({
@@ -73,9 +77,15 @@ function parseFormData(formData: FormData) {
 }
 
 function revalidatePropertyPages() {
+  updateTag(PUBLIC_CACHE_TAGS.properties);
+
   revalidatePath("/admin");
   revalidatePath("/admin/fastigheter");
+  revalidatePath("/admin/media");
+
   revalidatePath("/fastigheter");
+  revalidatePath("/fastigheter/[slug]", "page");
+
   revalidatePath("/");
   revalidatePath("/sitemap.xml");
 }
@@ -89,6 +99,49 @@ function isDuplicateSlug(error: unknown) {
   );
 }
 
+function handlePropertyError(
+  error: unknown,
+  fallbackMessage: string
+): PropertyActionState {
+  if (
+    error instanceof Error &&
+    error.message === "INVALID_MEDIA_IMAGE"
+  ) {
+    return {
+      error: "Den valda bilden finns inte.",
+
+      errors: {
+        image: ["Välj en annan bild."],
+      },
+    };
+  }
+
+  if (isDuplicateSlug(error)) {
+    return {
+      error: "Webbadressen används redan.",
+
+      errors: {
+        slug: ["Välj en annan webbadress."],
+      },
+    };
+  }
+
+  if (
+    error instanceof Error &&
+    error.message === "PROPERTY_NOT_FOUND"
+  ) {
+    return {
+      error: "Fastigheten finns inte.",
+    };
+  }
+
+  console.error("Property operation failed.");
+
+  return {
+    error: fallbackMessage,
+  };
+}
+
 export async function createProperty(
   _state: PropertyActionState,
   formData: FormData
@@ -100,6 +153,7 @@ export async function createProperty(
   if (!validation.success) {
     return {
       error: "Kontrollera formuläret.",
+
       errors:
         validation.error.flatten().fieldErrors,
     };
@@ -108,62 +162,54 @@ export async function createProperty(
   const { image, ...data } = validation.data;
 
   try {
-    const selectedImage = await resolveImage(
-  prisma,
-  image,
-  propertyImageOptions
-);
-    await prisma.property.create({
-      
-      data: {
-        ...data,
+    await prisma.$transaction(async (tx) => {
+      const selectedImage = await resolveImage(
+        tx,
+        image,
+        propertyImageOptions
+      );
 
-        kind: "PROPERTY",
+      await tx.property.create({
+        data: {
+          ...data,
 
-        locationSlug: createSlug(data.location),
+          kind: "PROPERTY",
 
-        contactText: data.contactText || null,
-        ctaLabel: data.ctaLabel || null,
+          locationSlug: createSlug(data.location),
 
-        publishedAt:
-          data.publicationStatus === "PUBLISHED"
-            ? new Date()
-            : null,
+          contactText: data.contactText || null,
+          ctaLabel: data.ctaLabel || null,
 
-        images: selectedImage
-  ? {
-      create: {
-        url: selectedImage.url,
+          publishedAt:
+            data.publicationStatus === "PUBLISHED"
+              ? new Date()
+              : null,
 
-        storageKey:
-          selectedImage.storageKey,
+          images: selectedImage
+            ? {
+                create: {
+                  url: selectedImage.url,
 
-        alt:
-          selectedImage.alt ||
-          `${data.title} – ${data.location}`,
+                  storageKey:
+                    selectedImage.storageKey,
 
-        isPrimary: true,
-        sortOrder: 0,
-      },
-    }
-  : undefined,
-      },
+                  alt:
+                    selectedImage.alt ||
+                    `${data.title} – ${data.location}`,
+
+                  isPrimary: true,
+                  sortOrder: 0,
+                },
+              }
+            : undefined,
+        },
+      });
     });
   } catch (error) {
-    if (isDuplicateSlug(error)) {
-      return {
-        error: "Webbadressen används redan.",
-        errors: {
-          slug: ["Välj en annan webbadress."],
-        },
-      };
-    }
-
-    console.error("Property creation failed.");
-
-    return {
-      error: "Fastigheten kunde inte skapas.",
-    };
+    return handlePropertyError(
+      error,
+      "Fastigheten kunde inte skapas."
+    );
   }
 
   revalidatePropertyPages();
@@ -183,14 +229,13 @@ export async function updateProperty(
   if (!validation.success) {
     return {
       error: "Kontrollera formuläret.",
+
       errors:
         validation.error.flatten().fieldErrors,
     };
   }
 
   const { image, ...data } = validation.data;
-
-  let previousSlug = "";
 
   try {
     await prisma.$transaction(async (tx) => {
@@ -202,10 +247,28 @@ export async function updateProperty(
       });
 
       if (!existing) {
-        throw new Error("Property not found.");
+        throw new Error("PROPERTY_NOT_FOUND");
       }
 
-      previousSlug = existing.slug;
+      const primaryImage =
+        await tx.propertyImage.findFirst({
+          where: {
+            propertyId: id,
+          },
+
+          orderBy: [
+            { isPrimary: "desc" },
+            { sortOrder: "asc" },
+            { id: "asc" },
+          ],
+        });
+
+      const selectedImage = await resolveImage(
+        tx,
+        image,
+        propertyImageOptions,
+        primaryImage?.url
+      );
 
       await tx.property.update({
         where: {
@@ -228,98 +291,67 @@ export async function updateProperty(
         },
       });
 
-      const primaryImage =
-  await tx.propertyImage.findFirst({
-    where: {
-      propertyId: id,
-    },
+      if (selectedImage) {
+        const imageData = {
+          url: selectedImage.url,
 
-    orderBy: [
-      { isPrimary: "desc" },
-      { sortOrder: "asc" },
-      { id: "asc" },
-    ],
-  });
+          storageKey:
+            selectedImage.storageKey,
 
-const selectedImage = await resolveImage(
-  tx,
-  image,
-  propertyImageOptions,
-  primaryImage?.url
-);
+          alt:
+            selectedImage.alt ||
+            `${data.title} – ${data.location}`,
 
-if (selectedImage) {
-  const imageData = {
-    url: selectedImage.url,
+          isPrimary: true,
+        };
 
-    storageKey:
-      selectedImage.storageKey,
+        if (primaryImage) {
+          await tx.propertyImage.update({
+            where: {
+              id: primaryImage.id,
+            },
 
-    alt:
-      selectedImage.alt ||
-      `${data.title} – ${data.location}`,
+            data: imageData,
+          });
 
-    isPrimary: true,
-  };
+          await tx.propertyImage.updateMany({
+            where: {
+              propertyId: id,
 
-  if (primaryImage) {
-    await tx.propertyImage.update({
-      where: {
-        id: primaryImage.id,
-      },
+              id: {
+                not: primaryImage.id,
+              },
+            },
 
-      data: imageData,
-    });
-
-    await tx.propertyImage.updateMany({
-      where: {
-        propertyId: id,
-
-        id: {
-          not: primaryImage.id,
-        },
-      },
-
-      data: {
-        isPrimary: false,
-      },
-    });
-  } else {
-    await tx.propertyImage.create({
-      data: {
-        propertyId: id,
-        ...imageData,
-        sortOrder: 0,
-      },
-    });
-  }
-} else if (primaryImage) {
-  await tx.propertyImage.delete({
-    where: {
-      id: primaryImage.id,
-    },
-  });
-}
+            data: {
+              isPrimary: false,
+            },
+          });
+        } else {
+          await tx.propertyImage.create({
+            data: {
+              propertyId: id,
+              ...imageData,
+              sortOrder: 0,
+            },
+          });
+        }
+      } else if (primaryImage) {
+        await tx.propertyImage.delete({
+          where: {
+            id: primaryImage.id,
+          },
+        });
+      }
     });
   } catch (error) {
-    if (
-  error instanceof Error &&
-  error.message === "INVALID_MEDIA_IMAGE"
-) {
-  return {
-    error: "Den valda bilden finns inte.",
-
-    errors: {
-      image: ["Välj en annan bild."],
-    },
-  };
-}
+    return handlePropertyError(
+      error,
+      "Fastigheten kunde inte uppdateras."
+    );
   }
 
   revalidatePropertyPages();
-
-  revalidatePath(`/fastigheter/${previousSlug}`);
-  revalidatePath(`/fastigheter/${data.slug}`);
 
   redirect("/admin/fastigheter");
 }
@@ -344,14 +376,14 @@ export async function deleteProperty(
         kind: "PROPERTY",
       },
     });
-  } catch {
-    return {
-      error: "Fastigheten kunde inte tas bort.",
-    };
+  } catch (error) {
+    return handlePropertyError(
+      error,
+      "Fastigheten kunde inte tas bort."
+    );
   }
 
   revalidatePropertyPages();
-  revalidatePath("/fastigheter/[slug]", "page");
 
   return {};
 }
