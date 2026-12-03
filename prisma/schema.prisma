@@ -88,46 +88,50 @@ model PropertyImage {
 }
 
 model TeamMember {
-  id          String   @id @default(cuid())
-  slug        String   @unique
+  id   String @id @default(cuid())
+  slug String @unique
 
   name        String
   role        String
-  description String?  @db.Text
+  description String? @db.Text
 
-  phone       String?
-  phoneHref   String?
-  email       String?
+  phone     String?
+  phoneHref String?
+  email     String?
 
-  imageUrl    String?
-  imageKey    String?
+  imageUrl String?
+  imageKey String?
 
-  sortOrder   Int      @default(0)
-  isActive    Boolean  @default(true)
+  sortOrder Int     @default(0)
+  isActive  Boolean @default(true)
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }
 
 model SiteSettings {
-  id          String @id @default("main")
+  id String @id @default("main")
+
   companyName String
-  description String @db.Text
-  development String @db.Text
+  description String  @db.Text
+  development String? @db.Text
 
   established  Int
   region       String
   propertyArea Int
 
-  generalEmail     String?
-  generalPhone     String?
-  maintenanceEmail String
-  emergencyPhone   String?
-
+  organisationNumber String?
   address            String?
   postalCode         String?
   city               String?
-  organizationNumber String?
+
+  phone     String?
+  phoneHref String?
+  email     String?
+
+  maintenanceEmail   String
+  emergencyPhone     String?
+  emergencyPhoneHref String?
 
   facebookUrl  String?
   instagramUrl String?
