@@ -1,15 +1,27 @@
 import { Suspense } from "react";
 
 import { requireUser } from "@/lib/auth/session";
+import { AdminShell } from "@/components/admin/layout/AdminShell";
 
 async function ProtectedContent({
   children,
 }: {
   children: React.ReactNode;
 }) {
-  await requireUser();
+  const user = await requireUser();
 
-  return <>{children}</>;
+  return (
+    <AdminShell
+      user={{
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+      }}
+    >
+      {children}
+    </AdminShell>
+  );
 }
 
 export default function ProtectedLayout({
@@ -21,9 +33,14 @@ export default function ProtectedLayout({
     <Suspense
       fallback={
         <div className="flex min-h-screen items-center justify-center bg-background">
-          <p className="text-sm text-muted">
+          <div
+            role="status"
+            className="flex items-center gap-3 text-sm text-muted"
+          >
+            <span className="size-5 animate-spin rounded-full border-2 border-primary/20 border-t-primary" />
+
             Laddar administration...
-          </p>
+          </div>
         </div>
       }
     >

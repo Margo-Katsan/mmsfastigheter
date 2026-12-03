@@ -1,8 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Playfair_Display } from "next/font/google";
 
-import { Header } from "@/components/layout/Header";
-import { Footer } from "@/components/layout/Footer";
+
 import { siteConfig } from "@/config/site";
 
 import "./globals.css";
@@ -80,11 +79,7 @@ export default function RootLayout({
       <body
         className={`${inter.variable} ${playfair.variable} flex min-h-screen flex-col antialiased`}
       >
-        <Header />
-
         {children}
-
-        <Footer />
       </body>
     </html>
   );
