@@ -17,11 +17,11 @@ export const adminNavigation = [
     enabled: true,
   },
   {
-    label: "Fastigheter",
-    href: "/admin/fastigheter",
-    icon: Building2,
-    enabled: false,
-  },
+  label: "Fastigheter",
+  href: "/admin/fastigheter",
+  icon: Building2,
+  enabled: true,
+},
   {
     label: "Projekt",
     href: "/admin/projekt",
