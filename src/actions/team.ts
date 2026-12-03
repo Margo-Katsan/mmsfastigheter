@@ -1,6 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import {
+  revalidatePath,
+  updateTag,
+} from "next/cache";
+
+import {
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/public/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
@@ -54,12 +61,12 @@ function parseTeamForm(formData: FormData) {
 }
 
 function revalidateTeamPages() {
+  updateTag(PUBLIC_CACHE_TAGS.team);
+
   revalidatePath("/admin");
   revalidatePath("/admin/medarbetare");
   revalidatePath("/admin/media");
 
-  // Public pages will use these updates
-  // after database integration.
   revalidatePath("/", "layout");
 }
 

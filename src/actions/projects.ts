@@ -1,6 +1,13 @@
 "use server";
 
-import { revalidatePath } from "next/cache";
+import {
+  revalidatePath,
+  updateTag,
+} from "next/cache";
+
+import {
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/public/cache";
 import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
@@ -70,12 +77,15 @@ function parseProjectForm(formData: FormData) {
 }
 
 function revalidateProjectPages() {
+  updateTag(PUBLIC_CACHE_TAGS.projects);
+
   revalidatePath("/admin");
   revalidatePath("/admin/projekt");
   revalidatePath("/admin/media");
 
   revalidatePath("/projekt");
   revalidatePath("/projekt/[slug]", "page");
+
   revalidatePath("/");
   revalidatePath("/sitemap.xml");
 }
