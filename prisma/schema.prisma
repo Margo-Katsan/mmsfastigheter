@@ -160,6 +160,31 @@ model User {
   role     UserRole @default(EDITOR)
   isActive Boolean  @default(true)
 
+  twoFactorEnabled  Boolean @default(false)
+  twoFactorSecret   String? @db.Text
+  twoFactorLastStep BigInt?
+
+  sessionVersion Int @default(0)
+
+  failedLoginAttempts Int       @default(0)
+  lockedUntil         DateTime?
+  lastLoginAt         DateTime?
+
+  recoveryCodes RecoveryCode[]
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+}
+
+model RecoveryCode {
+  id       String @id @default(cuid())
+  userId   String
+  codeHash String @unique
+
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
 }
