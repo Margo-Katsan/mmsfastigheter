@@ -5,17 +5,32 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PropertyCard } from "@/components/ui/PropertyCard";
 
-import { getRelatedProperties } from "@/lib/property-utils";
-import type { Property } from "@/types/property";
+import {
+  getWebsiteProperties,
+} from "@/lib/public/website";
+
+import {
+  getRelatedProperties,
+} from "@/lib/property-utils";
+
+import type {
+  Property,
+} from "@/types/property";
 
 type RelatedPropertiesProps = {
   property: Property;
 };
 
-export function RelatedProperties({
+export async function RelatedProperties({
   property,
 }: RelatedPropertiesProps) {
-  const related = getRelatedProperties(property);
+  const properties = await getWebsiteProperties();
+
+  const related = getRelatedProperties(
+    property,
+    3,
+    properties
+  );
 
   if (related.length === 0) {
     return null;

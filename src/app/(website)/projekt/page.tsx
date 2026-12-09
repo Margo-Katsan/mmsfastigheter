@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import { createMetadata } from "@/lib/seo";
 
 import { Container } from "@/components/ui/Container";
@@ -5,14 +7,101 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 
-import { developmentProjects } from "@/data/properties";
+import {
+  getWebsiteProjects,
+} from "@/lib/public/website";
 
 export const metadata = createMetadata({
   title: "Våra projekt och fastighetsutveckling",
   description:
-    "Upptäck MMS Fastigheters bostadsprojekt och utvecklingsmöjligheter i Skåne, inklusive Bong 1 och Borrby i Ystad.",
+    "Upptäck MMS Fastigheters bostadsprojekt och utvecklingsmöjligheter i Skåne.",
   path: "/projekt",
 });
+
+async function ProjectListings() {
+  const projects = await getWebsiteProjects();
+
+  return (
+    <section className="py-12 lg:py-20">
+      <Container>
+        <div className="flex items-center justify-between gap-4">
+          <h2 className="font-display text-3xl text-foreground">
+            Pågående projekt
+          </h2>
+
+          <span className="text-sm text-muted">
+            {projects.length} projekt
+          </span>
+        </div>
+
+        {projects.length > 0 ? (
+          <div className="mt-8 grid gap-6">
+            {projects.map((project) => (
+              <ProjectCard
+                key={project.id}
+                project={project}
+              />
+            ))}
+          </div>
+        ) : (
+          <div className="mt-8 rounded-card border border-border bg-surface px-6 py-12 text-center shadow-card sm:px-10">
+            <h3 className="font-display text-2xl text-foreground">
+              Inga aktuella projekt
+            </h3>
+
+            <p className="mx-auto mt-4 max-w-md text-sm leading-relaxed text-muted sm:text-base">
+              Just nu har vi inga publicerade projekt.
+              Kontakta oss gärna för mer information
+              om kommande utvecklingsmöjligheter.
+            </p>
+          </div>
+        )}
+      </Container>
+    </section>
+  );
+}
+
+function ProjectListingsSkeleton() {
+  return (
+    <section
+      aria-hidden="true"
+      className="motion-safe:animate-pulse py-12 lg:py-20"
+    >
+      <Container>
+        <div className="flex items-center justify-between gap-4">
+          <div className="h-9 w-56 rounded bg-border" />
+
+          <div className="h-4 w-16 rounded bg-border" />
+        </div>
+
+        <div className="mt-8 grid gap-6">
+          {Array.from({ length: 2 }).map((_, index) => (
+            <div
+              key={index}
+              className="overflow-hidden rounded-card border border-border bg-surface shadow-card"
+            >
+              <div className="aspect-[16/10] bg-border" />
+
+              <div className="space-y-4 p-6 sm:p-8">
+                <div className="h-4 w-28 rounded bg-border" />
+
+                <div className="h-8 w-3/4 rounded bg-border" />
+
+                <div className="h-4 w-full rounded bg-border" />
+
+                <div className="h-4 w-4/5 rounded bg-border" />
+
+                <div className="h-4 w-2/3 rounded bg-border" />
+
+                <div className="mt-6 h-11 w-40 rounded-button bg-border" />
+              </div>
+            </div>
+          ))}
+        </div>
+      </Container>
+    </section>
+  );
+}
 
 export default function ProjectsPage() {
   return (
@@ -41,28 +130,9 @@ export default function ProjectsPage() {
       </section>
 
       {/* Project listings */}
-      <section className="py-12 lg:py-20">
-        <Container>
-          <div className="flex items-center justify-between gap-4">
-            <h2 className="font-display text-3xl text-foreground">
-              Pågående projekt
-            </h2>
-
-            <span className="text-sm text-muted">
-              {developmentProjects.length} projekt
-            </span>
-          </div>
-
-          <div className="mt-8 grid gap-6">
-            {developmentProjects.map((project) => (
-              <ProjectCard
-                key={project.id}
-                project={project}
-              />
-            ))}
-          </div>
-        </Container>
-      </section>
+      <Suspense fallback={<ProjectListingsSkeleton />}>
+        <ProjectListings />
+      </Suspense>
 
       <ContactCTA />
     </main>

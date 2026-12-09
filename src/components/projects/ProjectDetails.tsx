@@ -16,7 +16,12 @@ import { ContactCard } from "@/components/ui/ContactCard";
 import { buttonStyles } from "@/components/ui/Button";
 
 import { company } from "@/data/company";
+
 import { getPropertyTypeLabel } from "@/lib/property-utils";
+
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
 
 import type { Property } from "@/types/property";
 
@@ -24,9 +29,13 @@ type ProjectDetailsProps = {
   project: Property;
 };
 
-export function ProjectDetails({
+export async function ProjectDetails({
   project,
 }: ProjectDetailsProps) {
+  const settings = await getPublicSiteSettings();
+
+  const region = settings?.region ?? company.region;
+
   const contact = company.contacts.projects;
 
   const contactHref = `/kontakt?objekt=${encodeURIComponent(
@@ -35,8 +44,21 @@ export function ProjectDetails({
 
   const apartmentCount =
     project.apartments !== undefined
-      ? `${project.id === "borrby-1-borrby-2-ystad" ? "Ca " : ""}${project.apartments}`
+      ? `${
+          project.apartmentsApproximate
+            ? "Ca "
+            : ""
+        }${new Intl.NumberFormat("sv-SE").format(
+          project.apartments
+        )}`
       : "Ej angivet";
+
+  const propertyType =
+    getPropertyTypeLabel(project.type);
+
+  const imageAlt =
+    project.imageAlt?.trim() ||
+    `Planillustration för ${project.title} i ${project.location}`;
 
   const details = [
     {
@@ -49,11 +71,11 @@ export function ProjectDetails({
     },
     {
       label: "Region",
-      value: company.region,
+      value: region,
     },
     {
       label: "Fastighetstyp",
-      value: getPropertyTypeLabel(project.type),
+      value: propertyType,
     },
     {
       label: "Antal lägenheter",
@@ -88,7 +110,7 @@ export function ProjectDetails({
             <div className="relative aspect-[4/3] overflow-hidden rounded-card border border-border bg-surface">
               <PropertyImage
                 src={project.image}
-                alt={`Planillustration för ${project.title} i ${project.location}`}
+                alt={imageAlt}
                 sizes="(max-width: 1023px) 100vw, 680px"
                 contain
               />
@@ -111,7 +133,7 @@ export function ProjectDetails({
               Pågående projekt
             </Badge>
 
-            <h1 className="font-display text-3xl leading-tight text-foreground sm:text-4xl xl:text-5xl">
+            <h1 className="break-words font-display text-3xl leading-tight text-foreground sm:text-4xl xl:text-5xl">
               {project.title}
             </h1>
 
@@ -119,11 +141,11 @@ export function ProjectDetails({
               <MapPin
                 size={19}
                 strokeWidth={1.5}
-                className="text-primary"
+                className="shrink-0 text-primary"
                 aria-hidden="true"
               />
 
-              {project.location}, {company.region}
+              {project.location}, {region}
             </div>
 
             {/* Key facts */}
@@ -172,6 +194,7 @@ export function ProjectDetails({
               <ContactCard {...contact} />
             </div>
 
+            {/* CTA buttons */}
             <div className="mt-8 grid gap-3 sm:grid-cols-2">
               <Link
                 href={contactHref}
@@ -180,7 +203,9 @@ export function ProjectDetails({
                   className: "w-full",
                 })}
               >
-                Kontakta oss
+                {project.ctaLabel?.trim() ||
+                  "Kontakta oss"}
+
                 <ArrowRight
                   size={17}
                   aria-hidden="true"
@@ -222,7 +247,7 @@ export function ProjectDetails({
             </p>
 
             {project.contactText && (
-              <p className="mt-5 text-base leading-relaxed text-muted">
+              <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-muted">
                 {project.contactText}
               </p>
             )}

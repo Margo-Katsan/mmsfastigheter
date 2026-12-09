@@ -3,6 +3,7 @@ import { ArrowRight, MapPin } from "lucide-react";
 
 import { PropertyImage } from "@/components/ui/PropertyImage";
 import { Badge } from "@/components/ui/Badge";
+
 import type { Property } from "@/types/property";
 
 type ProjectCardProps = {
@@ -12,6 +13,10 @@ type ProjectCardProps = {
 export function ProjectCard({
   project,
 }: ProjectCardProps) {
+  const imageAlt =
+    project.imageAlt?.trim() ||
+    `Planillustration för ${project.title}`;
+
   return (
     <article className="group grid h-full overflow-hidden rounded-card border border-border bg-surface shadow-card transition-shadow hover:shadow-elevated md:grid-cols-2">
       <Link
@@ -21,27 +26,32 @@ export function ProjectCard({
       >
         <PropertyImage
           src={project.image}
-          alt={`Planillustration för ${project.title}`}
+          alt={imageAlt}
           sizes="(max-width: 767px) 100vw, 50vw"
           contain
         />
       </Link>
 
-      <div className="flex flex-col items-start p-6">
+      <div className="flex min-w-0 flex-col items-start p-6">
         <Badge variant="outline">
           Pågående projekt
         </Badge>
 
         <div className="mt-4 flex items-center gap-1.5 text-xs text-muted">
-          <MapPin size={14} aria-hidden="true" />
+          <MapPin
+            size={14}
+            className="shrink-0"
+            aria-hidden="true"
+          />
+
           {project.location}
         </div>
 
-        <h3 className="mt-2 font-display text-2xl leading-tight text-foreground">
+        <h3 className="mt-2 break-words font-display text-2xl leading-tight text-foreground">
           {project.title}
         </h3>
 
-        <p className="mt-3 line-clamp-4 text-sm leading-relaxed text-muted">
+        <p className="mt-3 line-clamp-4 break-words text-sm leading-relaxed text-muted">
           {project.description}
         </p>
 

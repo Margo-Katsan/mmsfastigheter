@@ -1,10 +1,50 @@
-import { Container } from "@/components/ui/Container";
-import { statistics } from "@/data/statistics";
+import {
+  CalendarDays,
+  Ruler,
+  MapPin,
+} from "lucide-react";
 
-export function Statistics() {
+import { Container } from "@/components/ui/Container";
+
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
+
+export async function Statistics() {
+  const settings = await getPublicSiteSettings();
+
+  if (!settings) {
+    return null;
+  }
+
+  const formattedArea = new Intl.NumberFormat(
+    "sv-SE"
+  ).format(settings.propertyArea);
+
+  const statistics = [
+    {
+      id: "established",
+      value: String(settings.established),
+      label: "Grundat",
+      icon: CalendarDays,
+    },
+    {
+      id: "property-area",
+      value: `${formattedArea} m²`,
+      label: "Fastighetsyta",
+      icon: Ruler,
+    },
+    {
+      id: "region",
+      value: settings.region,
+      label: "Verksamhetsområde",
+      icon: MapPin,
+    },
+  ];
+
   return (
     <section
-      aria-label="MMS Fastigheter i siffror"
+      aria-label={`${settings.companyName} i siffror`}
       className="border-y border-border bg-surface"
     >
       <Container>
@@ -22,7 +62,9 @@ export function Statistics() {
               />
 
               <div>
-                <dt className="sr-only">{label}</dt>
+                <dt className="sr-only">
+                  {label}
+                </dt>
 
                 <dd className="font-display text-3xl leading-tight tracking-tight text-primary xl:text-4xl">
                   {value}

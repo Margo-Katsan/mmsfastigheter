@@ -20,6 +20,8 @@ export type Property = {
   description: string;
   area?: number;
   apartments?: number;
+  apartmentsApproximate?: boolean;
+imageAlt?: string;
   image?: string | null;
   contactText?: string;
   ctaLabel?: string;

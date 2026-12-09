@@ -13,7 +13,8 @@
     "db:studio": "prisma studio",
     "db:seed": "prisma db seed",
     "postinstall": "prisma generate",
-    "db:seed-admin": "tsx prisma/seed-admin.ts"
+    "db:seed-admin": "tsx prisma/seed-admin.ts",
+    "typecheck": "next typegen && tsc --noEmit"
   },
   "dependencies": {
     "@marsidev/react-turnstile": "^1.6.3",
