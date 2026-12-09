@@ -8,8 +8,10 @@ import {
 
 import { Badge } from "@/components/ui/Badge";
 import { PropertyImage } from "@/components/ui/PropertyImage";
+
 import { formatArea } from "@/lib/formatters";
 import { cn } from "@/lib/utils";
+
 import type { Property } from "@/types/property";
 
 type PropertyCardProps = {
@@ -21,6 +23,21 @@ export function PropertyCard({
   property,
   className,
 }: PropertyCardProps) {
+  const imageAlt =
+    property.imageAlt?.trim() ||
+    `${property.title} i ${property.location}`;
+
+  const apartmentCount =
+    property.apartments !== undefined
+      ? `${
+          property.apartmentsApproximate
+            ? "Ca "
+            : ""
+        }${new Intl.NumberFormat("sv-SE").format(
+          property.apartments
+        )}`
+      : null;
+
   return (
     <article
       className={cn(
@@ -39,7 +56,7 @@ export function PropertyCard({
       >
         <PropertyImage
           src={property.image}
-          alt={`${property.title} i ${property.location}`}
+          alt={imageAlt}
           contain={property.status === "Projekt"}
         />
 
@@ -52,19 +69,24 @@ export function PropertyCard({
       </Link>
 
       {/* Content */}
-      <div className="flex flex-1 flex-col p-5 sm:p-6">
+      <div className="flex min-w-0 flex-1 flex-col p-5 sm:p-6">
+
         {/* Location */}
         <div className="flex items-center gap-1.5 text-sm text-muted">
           <MapPin
             size={15}
             strokeWidth={1.75}
+            className="shrink-0"
             aria-hidden="true"
           />
-          <span>{property.location}</span>
+
+          <span className="min-w-0 break-words">
+            {property.location}
+          </span>
         </div>
 
         {/* Title */}
-        <h3 className="mt-3 font-display text-2xl leading-tight text-foreground">
+        <h3 className="mt-3 break-words font-display text-2xl leading-tight text-foreground">
           <Link
             href={property.href}
             className="transition-colors hover:text-primary"
@@ -80,36 +102,43 @@ export function PropertyCard({
               <Maximize
                 size={16}
                 strokeWidth={1.5}
-                aria-hidden="true"
-              />
-
-              <span>{formatArea(property.area)}</span>
-            </div>
-          )}
-
-          {property.apartments !== undefined && (
-            <div className="flex items-center gap-2 text-sm text-muted">
-              <Building2
-                size={16}
-                strokeWidth={1.5}
+                className="shrink-0"
                 aria-hidden="true"
               />
 
               <span>
-                Ca {property.apartments} lägenheter
+                {formatArea(property.area)}
+              </span>
+            </div>
+          )}
+
+          {apartmentCount !== null && (
+            <div className="flex items-center gap-2 text-sm text-muted">
+              <Building2
+                size={16}
+                strokeWidth={1.5}
+                className="shrink-0"
+                aria-hidden="true"
+              />
+
+              <span>
+                {apartmentCount}{" "}
+                {property.apartments === 1
+                  ? "lägenhet"
+                  : "lägenheter"}
               </span>
             </div>
           )}
         </div>
 
         {/* Description */}
-        <p className="mt-4 line-clamp-3 text-sm leading-relaxed text-muted">
+        <p className="mt-4 line-clamp-3 break-words text-sm leading-relaxed text-muted">
           {property.description}
         </p>
 
         {/* Footer */}
         <div className="mt-auto pt-6">
-          <div className="flex items-center justify-between border-t border-border pt-5">
+          <div className="flex items-center justify-between gap-4 border-t border-border pt-5">
             <div>
               <p className="text-xs text-muted">
                 {property.status === "Projekt"
@@ -128,7 +157,7 @@ export function PropertyCard({
             <Link
               href={property.href}
               aria-label={`Läs mer om ${property.title} i ${property.location}`}
-              className="flex size-11 items-center justify-center rounded-full border border-border text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white"
+              className="flex size-11 shrink-0 items-center justify-center rounded-full border border-border text-primary transition-colors group-hover:border-primary group-hover:bg-primary group-hover:text-white"
             >
               <ArrowUpRight
                 size={20}

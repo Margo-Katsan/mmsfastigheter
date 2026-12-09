@@ -1,16 +1,23 @@
-import { developmentProjects } from "@/data/properties";
+import "server-only";
 
-export function getProjectBySlug(slug: string) {
-  return developmentProjects.find(
-    (project) => project.id === slug
-  );
+import {
+  getWebsiteProject,
+  getWebsiteProjects,
+} from "@/lib/public/website";
+
+export async function getProjectBySlug(
+  slug: string
+) {
+  return getWebsiteProject(slug);
 }
 
-export function getRelatedProjects(
+export async function getRelatedProjects(
   projectId: string,
   limit = 2
 ) {
-  return developmentProjects
+  const projects = await getWebsiteProjects();
+
+  return projects
     .filter((project) => project.id !== projectId)
     .slice(0, limit);
 }

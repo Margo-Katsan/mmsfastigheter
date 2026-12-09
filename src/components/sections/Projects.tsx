@@ -1,12 +1,21 @@
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+import {
+  getWebsiteProjects,
+} from "@/lib/public/website";
+
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
-import { developmentProjects } from "@/data/properties";
 import { ProjectCard } from "../ui/ProjectCard";
 
-export function Projects() {
+export async function Projects() {
+  const projects = await getWebsiteProjects();
+
+  if (projects.length === 0) {
+    return null;
+  }
+
   return (
     <section
       id="projekt"
@@ -25,12 +34,16 @@ export function Projects() {
             className="inline-flex shrink-0 items-center gap-2 self-start text-sm font-semibold text-primary lg:self-auto"
           >
             Se alla projekt
-            <ArrowRight size={18} aria-hidden="true" />
+
+            <ArrowRight
+              size={18}
+              aria-hidden="true"
+            />
           </Link>
         </div>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-2">
-          {developmentProjects.map((project) => (
+          {projects.map((project) => (
             <ProjectCard
               key={project.id}
               project={project}

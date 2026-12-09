@@ -1,9 +1,5 @@
 import { z } from "zod";
 
-import {
-  propertyImageOptions,
-} from "@/data/admin-property-options";
-
 export function createSlug(value: string) {
   return value
     .trim()

@@ -5,16 +5,21 @@ import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ProjectCard } from "@/components/ui/ProjectCard";
 
-import { getRelatedProjects } from "@/lib/project-utils";
+import {
+  getRelatedProjects,
+} from "@/lib/project-utils";
 
 type RelatedProjectsProps = {
   projectId: string;
 };
 
-export function RelatedProjects({
+export async function RelatedProjects({
   projectId,
 }: RelatedProjectsProps) {
-  const projects = getRelatedProjects(projectId);
+  const projects = await getRelatedProjects(
+    projectId,
+    2
+  );
 
   if (projects.length === 0) {
     return null;
@@ -35,6 +40,7 @@ export function RelatedProjects({
             className="inline-flex shrink-0 items-center gap-2 text-sm font-semibold text-primary hover:underline"
           >
             Se alla projekt
+
             <ArrowRight
               size={18}
               aria-hidden="true"

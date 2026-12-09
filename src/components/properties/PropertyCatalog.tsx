@@ -2,7 +2,9 @@ import { PropertyCard } from "@/components/ui/PropertyCard";
 import { PropertyFilters } from "./PropertyFilters";
 import { PropertyEmptyState } from "./PropertyEmptyState";
 
-import { availableProperties } from "@/data/properties";
+import {
+  getWebsiteProperties,
+} from "@/lib/public/website";
 
 import {
   filterProperties,
@@ -20,12 +22,18 @@ type PropertyCatalogProps = {
 export async function PropertyCatalog({
   searchParams,
 }: PropertyCatalogProps) {
-  const params = await searchParams;
+  const [params, properties] = await Promise.all([
+    searchParams,
+    getWebsiteProperties(),
+  ]);
 
-  const filters = parsePropertyFilters(params);
+  const filters = parsePropertyFilters(
+    params,
+    properties
+  );
 
   const results = filterProperties(
-    availableProperties,
+    properties,
     filters
   );
 
@@ -41,6 +49,7 @@ export async function PropertyCatalog({
       <PropertyFilters
         key={JSON.stringify(filters)}
         filters={filters}
+        properties={properties}
       />
 
       <div className="mt-8 mb-6 flex flex-wrap items-center justify-between gap-4">

@@ -1,4 +1,5 @@
 import Link from "next/link";
+
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,6 +18,11 @@ import { buttonStyles } from "@/components/ui/Button";
 
 import { formatArea } from "@/lib/formatters";
 import { getPropertyTypeLabel } from "@/lib/property-utils";
+
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
+
 import { company } from "@/data/company";
 
 import type { Property } from "@/types/property";
@@ -25,21 +31,34 @@ type PropertyDetailsProps = {
   property: Property;
 };
 
-export function PropertyDetails({
+export async function PropertyDetails({
   property,
 }: PropertyDetailsProps) {
+  const settings = await getPublicSiteSettings();
+
+  const region =
+    settings?.region ?? company.region;
+
+  const companyName =
+    settings?.companyName ?? "MMS Fastigheter";
+
   const contact = company.contacts.projects;
 
   const contactHref = `/kontakt?objekt=${encodeURIComponent(
     property.id
   )}`;
 
+  const imageAlt =
+    property.imageAlt?.trim() ||
+    `${property.title} i ${property.location}`;
+
   const area =
     property.area !== undefined
       ? formatArea(property.area)
       : "Ej angivet";
 
-  const propertyType = getPropertyTypeLabel(property.type);
+  const propertyType =
+    getPropertyTypeLabel(property.type);
 
   const details = [
     {
@@ -52,7 +71,7 @@ export function PropertyDetails({
     },
     {
       label: "Region",
-      value: company.region,
+      value: region,
     },
     {
       label: "Fastighetstyp",
@@ -92,7 +111,7 @@ export function PropertyDetails({
             <div className="relative aspect-[4/3] overflow-hidden rounded-card border border-border bg-surface">
               <PropertyImage
                 src={property.image}
-                alt={`${property.title} i ${property.location}`}
+                alt={imageAlt}
                 sizes="(max-width: 1023px) 100vw, 680px"
                 contain
               />
@@ -105,7 +124,7 @@ export function PropertyDetails({
 
               {property.image && (
                 <span className="text-xs text-muted">
-                  MMS Fastigheter
+                  {companyName}
                 </span>
               )}
             </div>
@@ -129,7 +148,7 @@ export function PropertyDetails({
                 aria-hidden="true"
               />
 
-              {property.location}, {company.region}
+              {property.location}, {region}
             </div>
 
             {/* Key facts */}
@@ -187,7 +206,8 @@ export function PropertyDetails({
                   className: "w-full",
                 })}
               >
-                Skicka förfrågan
+                {property.ctaLabel?.trim() ||
+                  "Skicka förfrågan"}
 
                 <ArrowRight
                   size={17}
@@ -236,7 +256,7 @@ export function PropertyDetails({
             </p>
 
             {property.contactText && (
-              <p className="mt-4 text-base leading-relaxed text-muted">
+              <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-muted">
                 {property.contactText}
               </p>
             )}
@@ -270,7 +290,7 @@ export function PropertyDetails({
                     {label}
                   </dt>
 
-                  <dd className="text-right text-sm font-medium text-foreground">
+                  <dd className="break-words text-right text-sm font-medium text-foreground">
                     {value}
                   </dd>
                 </div>

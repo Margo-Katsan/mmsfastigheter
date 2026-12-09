@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
@@ -6,6 +8,68 @@ import { Container } from "@/components/ui/Container";
 import { buttonStyles } from "@/components/ui/Button";
 import { PropertySearch } from "../ui/PropertySearch";
 
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
+
+async function HeroCompanyInfo() {
+  const settings = await getPublicSiteSettings();
+
+  if (!settings) {
+    return null;
+  }
+
+  return (
+    <div className="mt-10 flex items-center gap-3">
+      <span className="h-px w-10 bg-accent" />
+
+      <span className="text-xs font-medium uppercase tracking-widest text-muted">
+        Etablerat {settings.established} · {settings.region}
+      </span>
+    </div>
+  );
+}
+
+function HeroCompanyInfoSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="mt-10 flex items-center gap-3"
+    >
+      <span className="h-px w-10 bg-accent" />
+
+      <span className="h-4 w-44 rounded bg-border motion-safe:animate-pulse" />
+    </div>
+  );
+}
+
+function PropertySearchSkeleton() {
+  return (
+    <div
+      aria-hidden="true"
+      className="grid gap-4 rounded-card border border-border bg-surface p-4 shadow-elevated motion-safe:animate-pulse sm:grid-cols-2 lg:grid-cols-[1fr_1fr_1fr_auto] lg:items-center lg:gap-0 lg:p-5"
+    >
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div
+          key={index}
+          className="flex items-center gap-4 rounded-button bg-background p-4 lg:rounded-none lg:border-r lg:border-border lg:bg-transparent lg:px-6 lg:py-2"
+        >
+          <div className="size-6 shrink-0 rounded bg-border" />
+
+          <div className="min-w-0 flex-1 space-y-2">
+            <div className="h-4 w-24 max-w-full rounded bg-border" />
+
+            <div className="h-4 w-32 max-w-full rounded bg-border" />
+          </div>
+        </div>
+      ))}
+
+      <div className="lg:pl-5">
+        <div className="h-12 w-full rounded-button bg-primary/15 lg:w-36" />
+      </div>
+    </div>
+  );
+}
 
 export function Hero() {
   return (
@@ -32,10 +96,16 @@ export function Hero() {
             <div className="mt-8 flex flex-wrap items-center gap-4">
               <Link
                 href="/fastigheter"
-                className={buttonStyles({ size: "lg" })}
+                className={buttonStyles({
+                  size: "lg",
+                })}
               >
                 Se våra fastigheter
-                <ArrowRight size={18} aria-hidden="true" />
+
+                <ArrowRight
+                  size={18}
+                  aria-hidden="true"
+                />
               </Link>
 
               <Link
@@ -49,13 +119,9 @@ export function Hero() {
               </Link>
             </div>
 
-            <div className="mt-10 flex items-center gap-3">
-              <span className="h-px w-10 bg-accent" />
-
-              <span className="text-xs font-medium uppercase tracking-widest text-muted">
-                Etablerat 1984 · Skåne
-              </span>
-            </div>
+            <Suspense fallback={<HeroCompanyInfoSkeleton />}>
+              <HeroCompanyInfo />
+            </Suspense>
           </div>
 
           {/* Image */}
@@ -81,7 +147,9 @@ export function Hero() {
 
         {/* Property search */}
         <div className="relative z-20 mt-8 lg:mt-10">
-          <PropertySearch />
+          <Suspense fallback={<PropertySearchSkeleton />}>
+            <PropertySearch />
+          </Suspense>
         </div>
       </Container>
     </section>
