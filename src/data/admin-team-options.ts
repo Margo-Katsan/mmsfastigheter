@@ -1,19 +1,12 @@
-import { company } from "@/data/company";
-
 export const teamImageOptions = [
   {
     value: "",
     label: "Ingen bild",
   },
-
-  ...(company.contacts.projects.image
-    ? [
-        {
-          value: company.contacts.projects.image,
-          label: "Erika Walgreen",
-        },
-      ]
-    : []),
+  {
+    value: "/images/team/erika-walgreen.jpg",
+    label: "Erika Walgreen",
+  },
 ];
 
 export const teamStatusOptions = [

@@ -1,4 +1,8 @@
-import { createMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+import {
+  createWebsiteMetadata,
+} from "@/lib/public/seo";
 import Link from "next/link";
 import { Suspense } from "react";
 import { ChevronRight, House } from "lucide-react";
@@ -13,12 +17,17 @@ import type {
   PropertySearchParams,
 } from "@/types/property";
 
-export const metadata = createMetadata({
-  title: "Fastigheter till salu och uthyrning i Skåne",
-  description:
-    "Utforska våra aktuella fastigheter till salu och uthyrning i Landskrona, Ängelholm och Skurup.",
-  path: "/fastigheter",
-});
+export async function generateMetadata():
+  Promise<Metadata> {
+  return createWebsiteMetadata({
+    title: "Fastigheter till salu och uthyrning",
+
+    description:
+      "Utforska våra aktuella fastigheter till salu och uthyrning. Hitta lediga lokaler och nya möjligheter för ditt företag.",
+
+    path: "/fastigheter",
+  });
+}
 
 type PropertiesPageProps = {
   searchParams: Promise<PropertySearchParams>;

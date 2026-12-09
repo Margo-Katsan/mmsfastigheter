@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 
-import { createMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+import {
+  createWebsiteMetadata,
+} from "@/lib/public/seo";
 
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -13,12 +17,17 @@ import {
   getWebsiteProjects,
 } from "@/lib/public/website";
 
-export const metadata = createMetadata({
-  title: "Våra projekt och fastighetsutveckling",
-  description:
-    "Upptäck MMS Fastigheters bostadsprojekt och utvecklingsmöjligheter i Skåne.",
-  path: "/projekt",
-});
+export async function generateMetadata():
+  Promise<Metadata> {
+  return createWebsiteMetadata({
+    title: "Våra projekt och fastighetsutveckling",
+
+    description:
+      "Upptäck våra bostadsprojekt och utvecklingsmöjligheter. Vi arbetar med långsiktig fastighetsutveckling.",
+
+    path: "/projekt",
+  });
+}
 
 async function ProjectListings() {
   const projects = await getWebsiteProjects();

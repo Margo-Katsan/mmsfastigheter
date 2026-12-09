@@ -1,51 +1,227 @@
+import "server-only";
+
 import { siteConfig } from "@/config/site";
-import { company } from "@/data/company";
 
-export const organizationJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Organization",
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
 
-  "@id": `${siteConfig.url}/#organization`,
+import {
+  getPublicProjectContact,
+} from "@/lib/public/project-contact";
 
-  name: company.name,
-  url: siteConfig.url,
-  description: siteConfig.description,
+export async function getOrganizationJsonLd() {
+  const [settings, projectContact] =
+    await Promise.all([
+      getPublicSiteSettings(),
+      getPublicProjectContact(),
+    ]);
 
-  foundingDate: String(company.established),
+  const companyName =
+    settings?.companyName ||
+    siteConfig.name;
 
-  areaServed: {
-    "@type": "AdministrativeArea",
-    name: company.region,
-  },
+  const socialLinks = [
+    settings?.facebookUrl,
+    settings?.instagramUrl,
+    settings?.linkedinUrl,
+  ].filter(
+    (url): url is string => {
+      if (!url) {
+        return false;
+      }
 
-  contactPoint: [
-    {
+      try {
+        return new URL(url).protocol === "https:";
+      } catch {
+        return false;
+      }
+    }
+  );
+
+  const contactPoints = [];
+
+  if (
+    projectContact?.phoneHref ||
+    projectContact?.email
+  ) {
+    contactPoints.push({
       "@type": "ContactPoint",
-      telephone: company.contacts.projects.phoneHref,
+
       contactType: "property inquiries",
+
       availableLanguage: "sv",
-    },
-    {
+
+      ...(projectContact.phoneHref
+        ? {
+            telephone:
+              projectContact.phoneHref,
+          }
+        : {}),
+
+      ...(projectContact.email
+        ? {
+            email:
+              projectContact.email,
+          }
+        : {}),
+    });
+  }
+
+  if (settings?.maintenanceEmail) {
+    contactPoints.push({
       "@type": "ContactPoint",
-      telephone: company.contacts.finance.phoneHref,
-      contactType: "billing support",
+
+      contactType: "tenant support",
+
+      email:
+        settings.maintenanceEmail,
+
       availableLanguage: "sv",
-    },
-  ],
-};
+    });
+  }
 
-export const websiteJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "WebSite",
+  const hasAddress = Boolean(
+    settings?.address ||
+    settings?.postalCode ||
+    settings?.city
+  );
 
-  "@id": `${siteConfig.url}/#website`,
+  return {
+    "@context": "https://schema.org",
+    "@type": "Organization",
 
-  name: siteConfig.name,
-  url: siteConfig.url,
-  description: siteConfig.description,
-  inLanguage: siteConfig.language,
-
-  publisher: {
     "@id": `${siteConfig.url}/#organization`,
-  },
-};
+
+    name: companyName,
+
+    url: siteConfig.url,
+
+    description:
+      settings?.description ||
+      siteConfig.description,
+
+    ...(settings?.established
+      ? {
+          foundingDate:
+            String(settings.established),
+        }
+      : {}),
+
+    ...(settings?.region
+      ? {
+          areaServed: {
+            "@type": "AdministrativeArea",
+            name: settings.region,
+          },
+        }
+      : {}),
+
+    ...(settings?.phoneHref
+      ? {
+          telephone:
+            settings.phoneHref,
+        }
+      : {}),
+
+    ...(settings?.email
+      ? {
+          email: settings.email,
+        }
+      : {}),
+
+    ...(settings?.organisationNumber
+      ? {
+          identifier: {
+            "@type": "PropertyValue",
+
+            propertyID:
+              "Organisationsnummer",
+
+            value:
+              settings.organisationNumber,
+          },
+        }
+      : {}),
+
+    ...(hasAddress
+      ? {
+          address: {
+            "@type": "PostalAddress",
+
+            ...(settings?.address
+              ? {
+                  streetAddress:
+                    settings.address,
+                }
+              : {}),
+
+            ...(settings?.postalCode
+              ? {
+                  postalCode:
+                    settings.postalCode,
+                }
+              : {}),
+
+            ...(settings?.city
+              ? {
+                  addressLocality:
+                    settings.city,
+                }
+              : {}),
+
+            ...(settings?.region
+              ? {
+                  addressRegion:
+                    settings.region,
+                }
+              : {}),
+
+            addressCountry: "SE",
+          },
+        }
+      : {}),
+
+    ...(socialLinks.length > 0
+      ? {
+          sameAs: socialLinks,
+        }
+      : {}),
+
+    ...(contactPoints.length > 0
+      ? {
+          contactPoint: contactPoints,
+        }
+      : {}),
+  };
+}
+
+export async function getWebsiteJsonLd() {
+  const settings =
+    await getPublicSiteSettings();
+
+  return {
+    "@context": "https://schema.org",
+
+    "@type": "WebSite",
+
+    "@id": `${siteConfig.url}/#website`,
+
+    name:
+      settings?.companyName ||
+      siteConfig.name,
+
+    url: siteConfig.url,
+
+    description:
+      settings?.description ||
+      siteConfig.description,
+
+    inLanguage:
+      siteConfig.language,
+
+    publisher: {
+      "@id": `${siteConfig.url}/#organization`,
+    },
+  };
+}

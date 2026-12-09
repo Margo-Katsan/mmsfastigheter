@@ -1,9 +1,45 @@
 import type { MetadataRoute } from "next";
 
-import { siteConfig } from "@/config/site";
-import { properties } from "@/data/properties";
+import {
+  cacheLife,
+  cacheTag,
+} from "next/cache";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+import { siteConfig } from "@/config/site";
+
+import {
+  PUBLIC_CACHE_TAGS,
+} from "@/lib/public/cache";
+
+import {
+  getPublicProperties,
+} from "@/lib/public/properties";
+
+import {
+  getPublicProjects,
+} from "@/lib/public/projects";
+
+export default async function sitemap():
+  Promise<MetadataRoute.Sitemap> {
+  "use cache";
+
+  cacheTag(
+    PUBLIC_CACHE_TAGS.properties,
+    PUBLIC_CACHE_TAGS.projects
+  );
+
+  cacheLife({
+    stale: 60,
+    revalidate: 300,
+    expire: 3600,
+  });
+
+  const [properties, projects] =
+    await Promise.all([
+      getPublicProperties(),
+      getPublicProjects(),
+    ]);
+
   const staticPaths = [
     "/",
     "/fastigheter",
@@ -16,7 +52,10 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const staticPages: MetadataRoute.Sitemap =
     staticPaths.map((path) => ({
-      url: new URL(path, siteConfig.url).toString(),
+      url: new URL(
+        path,
+        siteConfig.url
+      ).toString(),
     }));
 
   const propertyPages: MetadataRoute.Sitemap =
@@ -25,7 +64,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
         property.href,
         siteConfig.url
       ).toString(),
+
+      lastModified:
+        property.updatedAt,
     }));
 
-  return [...staticPages, ...propertyPages];
+  const projectPages: MetadataRoute.Sitemap =
+    projects.map((project) => ({
+      url: new URL(
+        project.href,
+        siteConfig.url
+      ).toString(),
+
+      lastModified:
+        project.updatedAt,
+    }));
+
+  return [
+    ...staticPages,
+    ...propertyPages,
+    ...projectPages,
+  ];
 }

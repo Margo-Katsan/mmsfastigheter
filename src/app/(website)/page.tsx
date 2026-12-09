@@ -1,5 +1,7 @@
 import { Suspense } from "react";
 
+import type { Metadata } from "next";
+
 import { Hero } from "@/components/sections/Hero";
 import { Statistics } from "@/components/sections/Statistics";
 import { FeaturedProperties } from "@/components/sections/FeaturedProperties";
@@ -10,22 +12,18 @@ import { ContactCTASkeleton } from "@/components/sections/ContactCTASkeleton";
 
 import { Container } from "@/components/ui/Container";
 
-import { JsonLd } from "@/components/seo/JsonLd";
+import {
+  HomepageStructuredData,
+} from "@/components/seo/HomepageStructuredData";
 
 import {
-  organizationJsonLd,
-  websiteJsonLd,
-} from "@/lib/structured-data";
+  getHomepageMetadata,
+} from "@/lib/public/seo";
 
-import { createMetadata } from "@/lib/seo";
-
-export const metadata = createMetadata({
-  title: "MMS Fastigheter – Fastigheter i Skåne sedan 1984",
-  description:
-    "Vi äger, förvaltar och utvecklar bostäder och kommersiella fastigheter i Skåne. Se våra fastigheter och aktuella projekt.",
-  path: "/",
-  absoluteTitle: true,
-});
+export async function generateMetadata():
+  Promise<Metadata> {
+  return getHomepageMetadata();
+}
 
 function StatisticsSkeleton() {
   return (
@@ -44,6 +42,7 @@ function StatisticsSkeleton() {
 
               <div className="space-y-3">
                 <div className="h-9 w-32 rounded bg-border" />
+
                 <div className="h-4 w-24 rounded bg-border" />
               </div>
             </div>
@@ -195,8 +194,10 @@ function AboutSkeleton() {
 export default function Home() {
   return (
     <main className="flex-1">
-      <JsonLd data={organizationJsonLd} />
-      <JsonLd data={websiteJsonLd} />
+
+      <Suspense fallback={null}>
+        <HomepageStructuredData />
+      </Suspense>
 
       <Hero />
 
@@ -219,6 +220,7 @@ export default function Home() {
       <Suspense fallback={<ContactCTASkeleton />}>
         <ContactCTA />
       </Suspense>
+
     </main>
   );
 }

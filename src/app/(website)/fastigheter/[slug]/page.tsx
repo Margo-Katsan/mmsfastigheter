@@ -1,9 +1,8 @@
 import { Suspense } from "react";
+
 import type { Metadata } from "next";
 
 import { notFound } from "next/navigation";
-
-import { createMetadata } from "@/lib/seo";
 
 import { Container } from "@/components/ui/Container";
 
@@ -11,8 +10,16 @@ import { PropertyDetails } from "@/components/properties/PropertyDetails";
 import { RelatedProperties } from "@/components/properties/RelatedProperties";
 
 import {
+  ObjectStructuredData,
+} from "@/components/seo/ObjectStructuredData";
+
+import {
   getWebsiteProperty,
 } from "@/lib/public/website";
+
+import {
+  getObjectMetadata,
+} from "@/lib/public/object-seo";
 
 type PropertyPageProps = {
   params: Promise<{
@@ -25,21 +32,17 @@ export async function generateMetadata({
 }: PropertyPageProps): Promise<Metadata> {
   const { slug } = await params;
 
-  const property = await getWebsiteProperty(slug);
+  const property =
+    await getWebsiteProperty(slug);
 
   if (!property) {
     notFound();
   }
 
-  return createMetadata({
-    title: `${property.title} – ${property.location}`,
-
-    description: property.description,
-
-    path: property.href,
-
-    image: property.image ?? undefined,
-  });
+  return getObjectMetadata(
+    property,
+    "property"
+  );
 }
 
 async function PropertyPageContent({
@@ -47,7 +50,8 @@ async function PropertyPageContent({
 }: PropertyPageProps) {
   const { slug } = await params;
 
-  const property = await getWebsiteProperty(slug);
+  const property =
+    await getWebsiteProperty(slug);
 
   if (!property) {
     notFound();
@@ -55,9 +59,18 @@ async function PropertyPageContent({
 
   return (
     <>
-      <PropertyDetails property={property} />
+      <ObjectStructuredData
+        property={property}
+        kind="property"
+      />
 
-      <RelatedProperties property={property} />
+      <PropertyDetails
+        property={property}
+      />
+
+      <RelatedProperties
+        property={property}
+      />
     </>
   );
 }
@@ -100,16 +113,18 @@ function PropertyDetailsSkeleton() {
           <div className="space-y-5 rounded-card border border-border bg-surface p-6 shadow-card">
             <div className="h-7 w-40 rounded bg-border" />
 
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-between gap-4 border-b border-border pb-4"
-              >
-                <div className="h-4 w-24 rounded bg-border" />
+            {Array.from({ length: 4 }).map(
+              (_, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between gap-4 border-b border-border pb-4"
+                >
+                  <div className="h-4 w-24 rounded bg-border" />
 
-                <div className="h-4 w-20 rounded bg-border" />
-              </div>
-            ))}
+                  <div className="h-4 w-20 rounded bg-border" />
+                </div>
+              )
+            )}
 
             <div className="h-12 w-full rounded-button bg-border" />
           </div>
@@ -126,7 +141,9 @@ export default function PropertyPage({
   return (
     <main className="flex-1">
       <Suspense fallback={<PropertyDetailsSkeleton />}>
-        <PropertyPageContent params={params} />
+        <PropertyPageContent
+          params={params}
+        />
       </Suspense>
     </main>
   );

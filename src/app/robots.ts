@@ -2,12 +2,16 @@ import type { MetadataRoute } from "next";
 
 import { siteConfig } from "@/config/site";
 
-export default function robots(): MetadataRoute.Robots {
+export default function robots():
+  MetadataRoute.Robots {
   if (!siteConfig.indexable) {
     return {
       rules: {
         userAgent: "*",
+
         allow: "/",
+
+        disallow: ["/api/"],
       },
     };
   }
@@ -15,10 +19,13 @@ export default function robots(): MetadataRoute.Robots {
   return {
     rules: {
       userAgent: "*",
+
       allow: "/",
+
       disallow: ["/api/"],
     },
 
-    sitemap: `${siteConfig.url}/sitemap.xml`,
+    sitemap:
+      `${siteConfig.url}/sitemap.xml`,
   };
 }

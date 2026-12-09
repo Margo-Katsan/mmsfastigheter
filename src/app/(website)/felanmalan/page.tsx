@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 
-import { createMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+import {
+  createWebsiteMetadata,
+} from "@/lib/public/seo";
 
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
@@ -9,12 +13,17 @@ import { FaultReportForm } from "@/components/fault-report/FaultReportForm";
 
 import { FaultReportInformation } from "@/components/fault-report/FaultReportInformation";
 
-export const metadata = createMetadata({
-  title: "Felanmälan för hyresgäster",
-  description:
-    "Gör en felanmälan för din bostad eller lokal hos MMS Fastigheter. Beskriv problemet och bifoga bilder.",
-  path: "/felanmalan",
-});
+export async function generateMetadata():
+  Promise<Metadata> {
+  return createWebsiteMetadata({
+    title: "Felanmälan för hyresgäster",
+
+    description:
+      "Gör en felanmälan för din bostad eller lokal. Beskriv problemet och bifoga bilder direkt i vårt formulär.",
+
+    path: "/felanmalan",
+  });
+}
 
 function FaultReportInformationSkeleton() {
   return (

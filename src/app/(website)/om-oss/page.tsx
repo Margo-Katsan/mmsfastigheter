@@ -1,6 +1,10 @@
 import { Suspense } from "react";
 
-import { createMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+import {
+  createWebsiteMetadata,
+} from "@/lib/public/seo";
 
 import { Container } from "@/components/ui/Container";
 
@@ -13,12 +17,17 @@ import { Statistics } from "@/components/sections/Statistics";
 import { ContactCTA } from "@/components/sections/ContactCTA";
 import { ContactCTASkeleton } from "@/components/sections/ContactCTASkeleton";
 
-export const metadata = createMetadata({
-  title: "Om oss",
-  description:
-    "Lär känna MMS Fastigheter och vårt arbete med långsiktig fastighetsförvaltning och fastighetsutveckling.",
-  path: "/om-oss",
-});
+export async function generateMetadata():
+  Promise<Metadata> {
+  return createWebsiteMetadata({
+    title: "Om oss",
+
+    description:
+      "Lär känna vårt företag och vårt arbete med långsiktig fastighetsförvaltning och fastighetsutveckling.",
+
+    path: "/om-oss",
+  });
+}
 
 function AboutHeroSkeleton() {
   return (

@@ -1,4 +1,8 @@
-import { createMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
+
+import {
+  createWebsiteMetadata,
+} from "@/lib/public/seo";
 import { Suspense } from "react";
 
 import { Container } from "@/components/ui/Container";
@@ -7,12 +11,17 @@ import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ContactInformation } from "@/components/contact/ContactInformation";
 import { ContactFormSection } from "@/components/contact/ContactFormSection";
 
-export const metadata = createMetadata({
-  title: "Kontakt",
-  description:
-    "Kontakta MMS Fastigheter för frågor om fastigheter, uthyrning, försäljning och utvecklingsprojekt.",
-  path: "/kontakt",
-});
+export async function generateMetadata():
+  Promise<Metadata> {
+  return createWebsiteMetadata({
+    title: "Kontakt",
+
+    description:
+      "Kontakta oss för frågor om fastigheter, uthyrning, försäljning och utvecklingsprojekt.",
+
+    path: "/kontakt",
+  });
+}
 
 type ContactPageProps = {
   searchParams: Promise<{

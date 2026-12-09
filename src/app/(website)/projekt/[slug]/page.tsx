@@ -1,8 +1,8 @@
 import { Suspense } from "react";
+
 import type { Metadata } from "next";
 
 import { notFound } from "next/navigation";
-import { createMetadata } from "@/lib/seo";
 
 import { Container } from "@/components/ui/Container";
 
@@ -10,8 +10,16 @@ import { ProjectDetails } from "@/components/projects/ProjectDetails";
 import { RelatedProjects } from "@/components/projects/RelatedProjects";
 
 import {
+  ObjectStructuredData,
+} from "@/components/seo/ObjectStructuredData";
+
+import {
   getWebsiteProject,
 } from "@/lib/public/website";
+
+import {
+  getObjectMetadata,
+} from "@/lib/public/object-seo";
 
 type ProjectPageProps = {
   params: Promise<{
@@ -24,21 +32,17 @@ export async function generateMetadata({
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
 
-  const project = await getWebsiteProject(slug);
+  const project =
+    await getWebsiteProject(slug);
 
   if (!project) {
     notFound();
   }
 
-  return createMetadata({
-    title: `${project.title} – Projekt i ${project.location}`,
-
-    description: project.description,
-
-    path: project.href,
-
-    image: project.image ?? undefined,
-  });
+  return getObjectMetadata(
+    project,
+    "project"
+  );
 }
 
 async function ProjectPageContent({
@@ -46,7 +50,8 @@ async function ProjectPageContent({
 }: ProjectPageProps) {
   const { slug } = await params;
 
-  const project = await getWebsiteProject(slug);
+  const project =
+    await getWebsiteProject(slug);
 
   if (!project) {
     notFound();
@@ -54,9 +59,18 @@ async function ProjectPageContent({
 
   return (
     <>
-      <ProjectDetails project={project} />
+      <ObjectStructuredData
+        property={project}
+        kind="project"
+      />
 
-      <RelatedProjects projectId={project.id} />
+      <ProjectDetails
+        project={project}
+      />
+
+      <RelatedProjects
+        projectId={project.id}
+      />
     </>
   );
 }
@@ -99,16 +113,18 @@ function ProjectDetailsSkeleton() {
           <div className="space-y-5 rounded-card border border-border bg-surface p-6 shadow-card sm:p-8">
             <div className="h-7 w-40 rounded bg-border" />
 
-            {Array.from({ length: 4 }).map((_, index) => (
-              <div
-                key={index}
-                className="flex items-center justify-between gap-4 border-b border-border pb-4"
-              >
-                <div className="h-4 w-24 rounded bg-border" />
+            {Array.from({ length: 4 }).map(
+              (_, index) => (
+                <div
+                  key={index}
+                  className="flex items-center justify-between gap-4 border-b border-border pb-4"
+                >
+                  <div className="h-4 w-24 rounded bg-border" />
 
-                <div className="h-4 w-20 rounded bg-border" />
-              </div>
-            ))}
+                  <div className="h-4 w-20 rounded bg-border" />
+                </div>
+              )
+            )}
 
             <div className="h-12 w-full rounded-button bg-border" />
           </div>
@@ -125,7 +141,9 @@ export default function ProjectPage({
   return (
     <main className="flex-1">
       <Suspense fallback={<ProjectDetailsSkeleton />}>
-        <ProjectPageContent params={params} />
+        <ProjectPageContent
+          params={params}
+        />
       </Suspense>
     </main>
   );
