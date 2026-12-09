@@ -2,12 +2,11 @@ import { Suspense } from "react";
 
 import type { Metadata } from "next";
 
-import {
-  AlertCircle,
-} from "lucide-react";
+import { AlertCircle } from "lucide-react";
 
 import {
   getSiteSettings,
+  getProjectContactOptions,
 } from "@/lib/admin/site-settings";
 
 import {
@@ -25,6 +24,12 @@ export const metadata: Metadata = {
 async function SiteSettingsContent() {
   const settings = await getSiteSettings();
 
+  const projectContactOptions = settings
+    ? await getProjectContactOptions(
+        settings.projectContactId
+      )
+    : [];
+
   return (
     <div className="space-y-8">
 
@@ -37,6 +42,7 @@ async function SiteSettingsContent() {
       {settings ? (
         <SiteSettingsForm
           settings={settings}
+          projectContactOptions={projectContactOptions}
         />
       ) : (
         <section className="rounded-card border border-border bg-surface p-8 shadow-card">
@@ -44,6 +50,7 @@ async function SiteSettingsContent() {
           <AlertCircle
             size={32}
             className="text-amber-600"
+            aria-hidden="true"
           />
 
           <h2 className="mt-4 font-display text-2xl">
@@ -68,7 +75,7 @@ function SiteSettingsSkeleton() {
     <div
       role="status"
       aria-label="Laddar webbplatsinställningar"
-      className="animate-pulse space-y-8"
+      className="motion-safe:animate-pulse space-y-8"
     >
 
       <div className="space-y-3">
@@ -84,6 +91,8 @@ function SiteSettingsSkeleton() {
         <div className="space-y-6">
 
           <div className="h-80 rounded-card border border-border bg-surface" />
+
+          <div className="h-72 rounded-card border border-border bg-surface" />
 
           <div className="h-96 rounded-card border border-border bg-surface" />
 

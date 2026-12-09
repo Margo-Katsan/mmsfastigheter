@@ -45,6 +45,9 @@ export async function updateSiteSettings(
 
       development:
         formData.get("development"),
+
+      projectContactId:
+        formData.get("projectContactId"),
     });
 
   if (!validation.success) {
@@ -60,25 +63,70 @@ export async function updateSiteSettings(
 
   const data = validation.data;
 
+  const projectContactId =
+    data.projectContactId || null;
+
   try {
-    await prisma.siteSettings.update({
-      where: {
-        id: "main",
-      },
+    await prisma.$transaction(async (tx) => {
+      if (projectContactId) {
+        const member =
+          await tx.teamMember.findFirst({
+            where: {
+              id: projectContactId,
+              isActive: true,
+            },
 
-      data: {
-        established: data.established,
+            select: {
+              id: true,
+            },
+          });
 
-        region: data.region,
+        if (!member) {
+          throw new Error(
+            "INVALID_PROJECT_CONTACT"
+          );
+        }
+      }
 
-        propertyArea: data.propertyArea,
+      await tx.siteSettings.update({
+        where: {
+          id: "main",
+        },
 
-        description: data.description,
+        data: {
+          established: data.established,
 
-        development: data.development,
-      },
+          region: data.region,
+
+          propertyArea: data.propertyArea,
+
+          description: data.description,
+
+          development:
+            data.development || null,
+
+          projectContactId,
+        },
+      });
     });
   } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "INVALID_PROJECT_CONTACT"
+    ) {
+      return {
+        success: false,
+
+        error: "Kontrollera formuläret.",
+
+        errors: {
+          projectContactId: [
+            "Den valda medarbetaren finns inte eller är inte aktiv.",
+          ],
+        },
+      };
+    }
+
     console.error(
       "Site settings update failed.",
       error
@@ -92,7 +140,9 @@ export async function updateSiteSettings(
     };
   }
 
-  updateTag(PUBLIC_CACHE_TAGS.siteSettings);
+  updateTag(
+    PUBLIC_CACHE_TAGS.siteSettings
+  );
 
   revalidatePath("/admin");
   revalidatePath("/admin/installningar");

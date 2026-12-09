@@ -1,7 +1,10 @@
 "use client";
 
-import { useActionState, useState } from "react";
-import { TurnstileWidget } from "@/components/security/TurnstileWidget";
+import {
+  useActionState,
+  useState,
+} from "react";
+
 import Link from "next/link";
 
 import {
@@ -12,18 +15,28 @@ import {
   Send,
 } from "lucide-react";
 
+import {
+  TurnstileWidget,
+} from "@/components/security/TurnstileWidget";
+
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { Select } from "@/components/ui/Select";
 
 import { submitContact } from "@/actions/contact";
-import { properties } from "@/data/properties";
 
-import type { ContactFormState } from "@/types/contact";
+import type {
+  ContactObjectOption,
+} from "@/lib/public/contact-objects";
+
+import type {
+  ContactFormState,
+} from "@/types/contact";
 
 type ContactFormProps = {
   selectedObject?: string;
+  objectOptions: ContactObjectOption[];
 };
 
 const initialState: ContactFormState = {
@@ -31,36 +44,54 @@ const initialState: ContactFormState = {
   message: "",
 };
 
-const objectOptions = [
-  {
-    label: "Allmän förfrågan",
-    value: "",
-  },
-
-  ...properties.map((property) => ({
-    label: `${property.title} – ${property.location}`,
-    value: property.id,
-  })),
-];
-
 export function ContactForm({
   selectedObject = "",
+  objectOptions,
 }: ContactFormProps) {
-  const [state, formAction, pending] = useActionState(
-    submitContact,
-    initialState
-  );
-  const [turnstileToken, setTurnstileToken] = useState("");
-const [turnstileVersion, setTurnstileVersion] = useState(0);
+  const [state, formAction, pending] =
+    useActionState<
+      ContactFormState,
+      FormData
+    >(
+      submitContact,
+      initialState
+    );
 
-function handleSubmit(formData: FormData) {
-  formData.set("turnstileToken", turnstileToken);
+  const [
+    turnstileToken,
+    setTurnstileToken,
+  ] = useState("");
 
-  setTurnstileToken("");
-  setTurnstileVersion((version) => version + 1);
+  const [
+    turnstileVersion,
+    setTurnstileVersion,
+  ] = useState(0);
 
-  formAction(formData);
-}
+  const currentObject =
+    state.values?.object ?? selectedObject;
+
+  const validSelectedObject =
+    objectOptions.some(
+      (option) =>
+        option.value === currentObject
+    )
+      ? currentObject
+      : "";
+
+  function handleSubmit(formData: FormData) {
+    formData.set(
+      "turnstileToken",
+      turnstileToken
+    );
+
+    setTurnstileToken("");
+
+    setTurnstileVersion(
+      (version) => version + 1
+    );
+
+    formAction(formData);
+  }
 
   if (state.status === "success") {
     return (
@@ -90,7 +121,11 @@ function handleSubmit(formData: FormData) {
           className="mt-8 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
         >
           Se våra fastigheter
-          <ArrowRight size={17} aria-hidden="true" />
+
+          <ArrowRight
+            size={17}
+            aria-hidden="true"
+          />
         </Link>
       </div>
     );
@@ -98,6 +133,7 @@ function handleSubmit(formData: FormData) {
 
   return (
     <div className="rounded-card border border-border bg-surface p-6 shadow-card sm:p-8 lg:p-10">
+
       {/* Form heading */}
       <div className="flex size-12 items-center justify-center rounded-full bg-primary/8">
         <Send
@@ -117,11 +153,23 @@ function handleSubmit(formData: FormData) {
         till dig så snart vi kan.
       </p>
 
-      <form action={handleSubmit} className="mt-8">
-        <fieldset disabled={pending} className="space-y-6">
+      <form
+        action={handleSubmit}
+        className="mt-8"
+      >
+        <fieldset
+          disabled={pending}
+          className="space-y-6"
+        >
+
           {/* Honeypot */}
-          <div className="hidden" aria-hidden="true">
-            <label htmlFor="website">Website</label>
+          <div
+            className="hidden"
+            aria-hidden="true"
+          >
+            <label htmlFor="website">
+              Website
+            </label>
 
             <input
               id="website"
@@ -132,6 +180,7 @@ function handleSubmit(formData: FormData) {
             />
           </div>
 
+          {/* Name */}
           <Input
             name="name"
             label="Namn"
@@ -143,6 +192,7 @@ function handleSubmit(formData: FormData) {
             required
           />
 
+          {/* Email and phone */}
           <div className="grid gap-6 sm:grid-cols-2">
             <Input
               name="email"
@@ -168,16 +218,17 @@ function handleSubmit(formData: FormData) {
             />
           </div>
 
+          {/* Dynamic property and project list */}
           <Select
+            key={validSelectedObject}
             name="object"
             label="Fastighet eller projekt"
             options={objectOptions}
-            defaultValue={
-              state.values?.object ?? selectedObject
-            }
+            defaultValue={validSelectedObject}
             error={state.errors?.object?.[0]}
           />
 
+          {/* Message */}
           <Textarea
             name="message"
             label="Meddelande"
@@ -198,8 +249,12 @@ function handleSubmit(formData: FormData) {
                 name="privacy"
                 type="checkbox"
                 required
-                defaultChecked={state.values?.privacy}
-                aria-invalid={Boolean(state.errors?.privacy)}
+                defaultChecked={
+                  state.values?.privacy
+                }
+                aria-invalid={
+                  Boolean(state.errors?.privacy)
+                }
                 aria-describedby={
                   state.errors?.privacy
                     ? "contact-privacy-error"
@@ -213,6 +268,7 @@ function handleSubmit(formData: FormData) {
                 className="text-sm leading-relaxed text-muted"
               >
                 Jag har läst MMS Fastigheters{" "}
+
                 <Link
                   href="/integritetspolicy"
                   target="_blank"
@@ -253,25 +309,33 @@ function handleSubmit(formData: FormData) {
             </p>
           </div>
         )}
+
+        {/* Turnstile verification */}
         <div className="mt-6">
-  {!pending && (
-    <TurnstileWidget
-      key={turnstileVersion}
-      action="contact"
-      onVerify={setTurnstileToken}
-      onExpire={() => setTurnstileToken("")}
-      onError={() => setTurnstileToken("")}
-    />
-  )}
-</div>
+          {!pending && (
+            <TurnstileWidget
+              key={turnstileVersion}
+              action="contact"
+              onVerify={setTurnstileToken}
+              onExpire={() =>
+                setTurnstileToken("")
+              }
+              onError={() =>
+                setTurnstileToken("")
+              }
+            />
+          )}
+        </div>
 
         {/* Submit button */}
         <Button
-  type="submit"
-  size="lg"
-  disabled={pending || !turnstileToken}
-  className="mt-8 w-full"
->
+          type="submit"
+          size="lg"
+          disabled={
+            pending || !turnstileToken
+          }
+          className="mt-8 w-full"
+        >
           {pending ? (
             <>
               <LoaderCircle
@@ -279,11 +343,13 @@ function handleSubmit(formData: FormData) {
                 className="animate-spin"
                 aria-hidden="true"
               />
+
               Skickar...
             </>
           ) : (
             <>
               Skicka förfrågan
+
               <ArrowRight
                 size={18}
                 aria-hidden="true"

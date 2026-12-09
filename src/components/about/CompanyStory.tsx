@@ -1,10 +1,20 @@
 import Image from "next/image";
 
 import { Container } from "@/components/ui/Container";
-import { company } from "@/data/company";
+
 import { formatArea } from "@/lib/formatters";
 
-export function CompanyStory() {
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
+
+export async function CompanyStory() {
+  const settings = await getPublicSiteSettings();
+
+  if (!settings) {
+    return null;
+  }
+
   return (
     <section
       aria-labelledby="company-story-heading"
@@ -12,12 +22,13 @@ export function CompanyStory() {
     >
       <Container>
         <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+
           {/* Company image */}
           <div className="relative pb-8 pr-6 sm:pr-10">
             <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-surface">
               <Image
                 src="/images/commercial-street.jpg"
-                alt="Traditionella bostads- och kommersiella fastigheter i Skåne"
+                alt="Traditionella bostads- och kommersiella fastigheter"
                 fill
                 sizes="(max-width: 1023px) 100vw, 50vw"
                 className="object-cover"
@@ -26,7 +37,7 @@ export function CompanyStory() {
 
             <div className="absolute right-0 bottom-0 rounded-card bg-primary px-8 py-6 text-white shadow-elevated sm:px-10 sm:py-8">
               <p className="font-display text-5xl tracking-tight sm:text-6xl">
-                {company.established}
+                {settings.established}
               </p>
 
               <div className="my-4 h-px w-10 bg-accent" />
@@ -47,25 +58,25 @@ export function CompanyStory() {
               id="company-story-heading"
               className="font-display text-3xl leading-tight text-foreground sm:text-4xl lg:text-5xl"
             >
-              En långsiktig fastighetsägare i Skåne.
+              En långsiktig fastighetsägare i {settings.region}.
             </h2>
 
-            <p className="mt-6 text-base leading-relaxed text-muted sm:text-lg">
-              MMS Fastigheter etablerades {company.established}
-              {" "}och är en enskild firma med verksamhet
-              i Skåne.
+            <p className="mt-6 whitespace-pre-line text-base leading-relaxed text-muted sm:text-lg">
+              {settings.description}
             </p>
 
             <p className="mt-4 text-base leading-relaxed text-muted">
               Vi äger och förvaltar i egen regi cirka{" "}
-              {formatArea(company.propertyArea)} fastighetsarea.
+              {formatArea(settings.propertyArea)} fastighetsarea.
               I vårt bestånd finns både bostadsfastigheter
               och kommersiella fastigheter.
             </p>
 
-            <p className="mt-4 text-base leading-relaxed text-muted">
-              {company.development}
-            </p>
+            {settings.development?.trim() && (
+              <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-muted">
+                {settings.development}
+              </p>
+            )}
 
             <div className="mt-8 border-l-2 border-accent pl-6">
               <p className="font-display text-xl leading-relaxed text-primary sm:text-2xl">

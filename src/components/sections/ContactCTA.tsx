@@ -1,11 +1,31 @@
 import Link from "next/link";
-import { ArrowRight, Phone } from "lucide-react";
+
+import {
+  ArrowRight,
+  Phone,
+  Mail,
+} from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
 import { buttonStyles } from "@/components/ui/Button";
-import { company } from "@/data/company";
 
-export function ContactCTA() {
+import {
+  getPublicProjectContact,
+} from "@/lib/public/project-contact";
+
+export async function ContactCTA() {
+  const contact =
+    await getPublicProjectContact();
+
+  const hasPhone = Boolean(
+    contact?.phone?.trim() &&
+    contact?.phoneHref?.trim()
+  );
+
+  const hasEmail = Boolean(
+    contact?.email?.trim()
+  );
+
   return (
     <section
       aria-labelledby="contact-cta-heading"
@@ -13,6 +33,7 @@ export function ContactCTA() {
     >
       <Container>
         <div className="relative isolate overflow-hidden rounded-card bg-primary px-6 py-12 sm:px-10 lg:px-16 lg:py-16">
+
           {/* Decorative circles */}
           <div
             aria-hidden="true"
@@ -25,6 +46,8 @@ export function ContactCTA() {
           />
 
           <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
+
+            {/* Content */}
             <div className="max-w-2xl">
               <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
                 Låt oss prata fastigheter
@@ -44,6 +67,7 @@ export function ContactCTA() {
               </p>
             </div>
 
+            {/* Contact actions */}
             <div className="flex flex-wrap gap-4 lg:flex-col">
               <Link
                 href="/kontakt"
@@ -54,21 +78,48 @@ export function ContactCTA() {
                 })}
               >
                 Kontakta oss
-                <ArrowRight size={18} aria-hidden="true" />
+
+                <ArrowRight
+                  size={18}
+                  aria-hidden="true"
+                />
               </Link>
 
-              <a
-                href={`tel:${company.contacts.projects.phoneHref}`}
-                className={buttonStyles({
-                  variant: "outline",
-                  size: "lg",
-                  className:
-                    "border-white/30 text-white hover:bg-white/10",
-                })}
-              >
-                <Phone size={17} aria-hidden="true" />
-                Ring oss
-              </a>
+              {hasPhone ? (
+                <a
+                  href={`tel:${contact?.phoneHref}`}
+                  className={buttonStyles({
+                    variant: "outline",
+                    size: "lg",
+                    className:
+                      "border-white/30 text-white hover:bg-white/10",
+                  })}
+                >
+                  <Phone
+                    size={17}
+                    aria-hidden="true"
+                  />
+
+                  Ring oss
+                </a>
+              ) : hasEmail ? (
+                <a
+                  href={`mailto:${contact?.email}`}
+                  className={buttonStyles({
+                    variant: "outline",
+                    size: "lg",
+                    className:
+                      "border-white/30 text-white hover:bg-white/10",
+                  })}
+                >
+                  <Mail
+                    size={17}
+                    aria-hidden="true"
+                  />
+
+                  Mejla oss
+                </a>
+              ) : null}
             </div>
           </div>
         </div>

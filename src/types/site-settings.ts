@@ -8,6 +8,8 @@ export type SiteSettingsData = {
   region: string;
   propertyArea: number;
 
+  projectContactId: string | null;
+
   updatedAt: Date;
 };
 
@@ -18,6 +20,22 @@ export type SiteSettingsFormValues = {
   established: string;
   region: string;
   propertyArea: string;
+
+  projectContactId: string;
+};
+
+export type ProjectContactOption = {
+  id: string;
+  name: string;
+  role: string;
+
+  phone: string | null;
+  phoneHref: string | null;
+  email: string | null;
+
+  imageUrl: string | null;
+
+  isActive: boolean;
 };
 
 export type SiteSettingsActionState = {

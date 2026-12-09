@@ -105,6 +105,8 @@ model TeamMember {
   sortOrder Int     @default(0)
   isActive  Boolean @default(true)
 
+  projectContactSettings SiteSettings[] @relation("ProjectContact")
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 }
@@ -137,8 +139,13 @@ model SiteSettings {
   instagramUrl String?
   linkedinUrl  String?
 
+  projectContactId String?
+  projectContact   TeamMember? @relation("ProjectContact", fields: [projectContactId], references: [id], onDelete: SetNull)
+
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
+
+  @@index([projectContactId])
 }
 
 model MediaAsset {

@@ -73,12 +73,22 @@ export const siteSettingsSchema = z.object({
   development: z
     .string()
     .trim()
-    .min(
-      10,
-      "Texten måste innehålla minst 10 tecken."
-    )
     .max(
       15000,
       "Texten är för lång."
+    ),
+
+  projectContactId: z
+    .string()
+    .trim()
+    .max(
+      100,
+      "Ogiltig kontaktperson."
+    )
+    .refine(
+      (value) =>
+        value === "" ||
+        /^c[a-z0-9]{24}$/i.test(value),
+      "Välj en giltig kontaktperson."
     ),
 });

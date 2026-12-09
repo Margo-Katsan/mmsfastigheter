@@ -10,37 +10,50 @@ import {
 import { Container } from "@/components/ui/Container";
 import { SectionHeading } from "@/components/ui/SectionHeading";
 
-const services = [
-  {
-    id: "ownership",
-    title: "Äga",
-    description:
-      "Vi äger bostadsfastigheter och kommersiella fastigheter i Skåne med ett långsiktigt perspektiv.",
-    icon: Building2,
-    href: "/fastigheter",
-    linkLabel: "Våra fastigheter",
-  },
-  {
-    id: "management",
-    title: "Förvalta",
-    description:
-      "Vi förvaltar våra fastigheter i egen regi och erbjuder en direkt kontakt för våra hyresgäster.",
-    icon: KeyRound,
-    href: "/kontakt",
-    linkLabel: "Kontakta oss",
-  },
-  {
-    id: "development",
-    title: "Utveckla",
-    description:
-      "Vi utvecklar bostadsprojekt och arbetar med detaljplansändringar för att skapa nya möjligheter.",
-    icon: Layers,
-    href: "/projekt",
-    linkLabel: "Våra projekt",
-  },
-] as const;
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
 
-export function CompanyServices() {
+export async function CompanyServices() {
+  const settings = await getPublicSiteSettings();
+
+  const region = settings?.region?.trim();
+
+  const regionText = region
+    ? ` i ${region}`
+    : "";
+
+  const services = [
+    {
+      id: "ownership",
+      title: "Äga",
+      description:
+        `Vi äger bostadsfastigheter och kommersiella fastigheter${regionText} med ett långsiktigt perspektiv.`,
+      icon: Building2,
+      href: "/fastigheter",
+      linkLabel: "Våra fastigheter",
+    },
+    {
+      id: "management",
+      title: "Förvalta",
+      description:
+        "Vi förvaltar våra fastigheter i egen regi och erbjuder en direkt kontakt för våra hyresgäster.",
+      icon: KeyRound,
+      href: "/kontakt",
+      linkLabel: "Kontakta oss",
+    },
+    {
+      id: "development",
+      title: "Utveckla",
+      description:
+        settings?.development?.trim() ||
+        "Vi utvecklar bostadsprojekt och arbetar med detaljplansändringar för att skapa nya möjligheter.",
+      icon: Layers,
+      href: "/projekt",
+      linkLabel: "Våra projekt",
+    },
+  ] as const;
+
   return (
     <section
       aria-label="Vår verksamhet"
@@ -50,7 +63,7 @@ export function CompanyServices() {
         <SectionHeading
           eyebrow="Vad vi gör"
           title="Vår verksamhet"
-          description="Tre centrala delar av vårt arbete med fastigheter i Skåne."
+          description={`Tre centrala delar av vårt arbete med fastigheter${regionText}.`}
         />
 
         <div className="mt-10 grid gap-6 md:grid-cols-3">
@@ -60,7 +73,7 @@ export function CompanyServices() {
             return (
               <article
                 key={service.id}
-                className="group flex flex-col rounded-card border border-border bg-background p-6 transition-shadow hover:shadow-card sm:p-8"
+                className="group flex min-w-0 flex-col rounded-card border border-border bg-background p-6 transition-shadow hover:shadow-card sm:p-8"
               >
                 <div className="flex items-center justify-between">
                   <div className="flex size-14 items-center justify-center rounded-card bg-primary text-white">
@@ -83,7 +96,7 @@ export function CompanyServices() {
                   {service.title}
                 </h3>
 
-                <p className="mt-4 text-sm leading-relaxed text-muted sm:text-base">
+                <p className="mt-4 whitespace-pre-line break-words text-sm leading-relaxed text-muted sm:text-base">
                   {service.description}
                 </p>
 
@@ -98,7 +111,7 @@ export function CompanyServices() {
                       size={19}
                       strokeWidth={1.5}
                       aria-hidden="true"
-                      className="transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1"
+                      className="shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1"
                     />
                   </Link>
                 </div>
