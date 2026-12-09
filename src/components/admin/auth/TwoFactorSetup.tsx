@@ -1,7 +1,9 @@
 "use client";
 
 import { useState } from "react";
+
 import Link from "next/link";
+import Image from "next/image";
 
 import {
   ShieldCheck,
@@ -10,7 +12,10 @@ import {
   ArrowRight,
 } from "lucide-react";
 
-import { Input } from "@/components/ui/Input";
+import {
+  Input,
+} from "@/components/ui/Input";
+
 import {
   Button,
   buttonStyles,
@@ -21,22 +26,46 @@ import {
   confirmTwoFactorSetup,
 } from "@/actions/auth";
 
+type PendingSetup = {
+  qrCode: string;
+  secret: string;
+  token: string;
+  expiresAt: string;
+};
+
 export function TwoFactorSetup() {
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
+  const [email, setEmail] =
+    useState("");
 
-  const [qrCode, setQrCode] = useState("");
-  const [secret, setSecret] = useState("");
-  const [code, setCode] = useState("");
+  const [password, setPassword] =
+    useState("");
 
-  const [error, setError] = useState("");
-  const [pending, setPending] = useState(false);
-  const [completed, setCompleted] = useState(false);
+  const [enrollmentCode, setEnrollmentCode] =
+    useState("");
+
+  const [setup, setSetup] =
+    useState<PendingSetup | null>(null);
+
+  const [code, setCode] =
+    useState("");
+
+  const [error, setError] =
+    useState("");
+
+  const [pending, setPending] =
+    useState(false);
+
+  const [completed, setCompleted] =
+    useState(false);
 
   async function handleSubmit(
     event: React.FormEvent<HTMLFormElement>
   ) {
     event.preventDefault();
+
+    if (pending) {
+      return;
+    }
 
     setPending(true);
     setError("");
@@ -47,40 +76,84 @@ export function TwoFactorSetup() {
     formData.set("password", password);
 
     try {
-      if (!qrCode) {
-        const result =
-          await beginTwoFactorSetup(formData);
+      if (!setup) {
+        formData.set(
+          "enrollmentCode",
+          enrollmentCode
+        );
 
-        if (result.error) {
-          setError(result.error);
+        const result =
+          await beginTwoFactorSetup(
+            formData
+          );
+
+        if (
+          !result.success ||
+          !result.qrCode ||
+          !result.secret ||
+          !result.token ||
+          !result.expiresAt
+        ) {
+          setError(
+            result.error ||
+              "Aktiveringen kunde inte påbörjas."
+          );
+
           return;
         }
 
-        if (result.qrCode && result.secret) {
-          setQrCode(result.qrCode);
-          setSecret(result.secret);
-        }
+        setSetup({
+          qrCode: result.qrCode,
+          secret: result.secret,
+          token: result.token,
+          expiresAt: result.expiresAt,
+        });
+
+        setEnrollmentCode("");
 
         return;
       }
 
-      formData.set("code", code);
+      if (
+        Date.parse(setup.expiresAt) <=
+        Date.now()
+      ) {
+        setError(
+          "Aktiveringen har gått ut. Kontakta administratören för en ny aktiveringskod."
+        );
+
+        return;
+      }
+
+      formData.set(
+        "token",
+        setup.token
+      );
+
+      formData.set(
+        "code",
+        code
+      );
 
       const result =
-        await confirmTwoFactorSetup(formData);
+        await confirmTwoFactorSetup(
+          formData
+        );
 
-      if (result.error) {
-        setError(result.error);
+      if (!result.success) {
+        setError(
+          result.error ||
+            "Aktiveringen kunde inte slutföras."
+        );
+
         return;
       }
 
-      if (result.success) {
-        setPassword("");
-        setCode("");
-        setSecret("");
-        setQrCode("");
-        setCompleted(true);
-      }
+      setPassword("");
+      setEnrollmentCode("");
+      setCode("");
+      setSetup(null);
+      setCompleted(true);
     } catch {
       setError(
         "Ett fel har uppstått. Försök igen."
@@ -100,13 +173,21 @@ export function TwoFactorSetup() {
         />
 
         <h2 className="mt-6 font-display text-3xl text-foreground">
-          Tvåfaktorsautentisering aktiverad!
+          Tvåfaktorsautentisering
+          aktiverad!
         </h2>
 
         <p className="mt-4 text-sm leading-relaxed text-muted">
           Ditt konto är nu skyddat med
-          tvåfaktorsautentisering. Vänta tills en ny
-          kod visas i appen innan du loggar in.
+          tvåfaktorsautentisering.
+          Vänta tills en ny kod visas
+          i appen innan du loggar in.
+        </p>
+
+        <p className="mt-4 text-sm leading-relaxed text-muted">
+          När du har loggat in,
+          gå till Säkerhet och skapa
+          dina återställningskoder.
         </p>
 
         <Link
@@ -117,7 +198,11 @@ export function TwoFactorSetup() {
           })}
         >
           Till inloggningen
-          <ArrowRight size={18} />
+
+          <ArrowRight
+            size={18}
+            aria-hidden="true"
+          />
         </Link>
       </div>
     );
@@ -144,7 +229,7 @@ export function TwoFactorSetup() {
         </p>
       </div>
 
-      {!qrCode ? (
+      {!setup ? (
         <>
           <Input
             name="email"
@@ -153,8 +238,11 @@ export function TwoFactorSetup() {
             autoComplete="username"
             value={email}
             onChange={(event) =>
-              setEmail(event.target.value)
+              setEmail(
+                event.target.value
+              )
             }
+            maxLength={254}
             disabled={pending}
             required
           />
@@ -166,26 +254,56 @@ export function TwoFactorSetup() {
             autoComplete="current-password"
             value={password}
             onChange={(event) =>
-              setPassword(event.target.value)
+              setPassword(
+                event.target.value
+              )
             }
+            maxLength={128}
             disabled={pending}
             required
           />
+
+          <div>
+            <Input
+              name="enrollmentCode"
+              type="password"
+              label="Aktiveringskod"
+              autoComplete="off"
+              spellCheck={false}
+              value={enrollmentCode}
+              onChange={(event) =>
+                setEnrollmentCode(
+                  event.target.value
+                )
+              }
+              placeholder="Ange din aktiveringskod"
+              maxLength={128}
+              disabled={pending}
+              required
+            />
+
+            <p className="mt-2 text-xs leading-relaxed text-muted">
+              Använd aktiveringskoden
+              som du fick när ditt konto
+              skapades.
+            </p>
+          </div>
         </>
       ) : (
         <>
           <p className="text-center text-sm leading-relaxed text-muted">
-            Skanna QR-koden med Google Authenticator
-            eller Microsoft Authenticator.
+            Skanna QR-koden med Google
+            Authenticator eller Microsoft
+            Authenticator.
           </p>
 
           <div className="flex justify-center">
-            {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img
-              src={qrCode}
+            <Image
+              src={setup.qrCode}
               alt="QR-kod för tvåfaktorsautentisering"
               width={220}
               height={220}
+              unoptimized
               className="rounded-card border border-border"
             />
           </div>
@@ -195,14 +313,15 @@ export function TwoFactorSetup() {
               Ange nyckeln manuellt
             </summary>
 
-            <code className="mt-3 block break-all text-sm">
-              {secret}
+            <code className="mt-3 block break-all font-mono text-sm">
+              {setup.secret}
             </code>
           </details>
 
           <Input
             name="code"
             label="Verifieringskod"
+            type="text"
             inputMode="numeric"
             autoComplete="one-time-code"
             placeholder="000000"
@@ -220,6 +339,13 @@ export function TwoFactorSetup() {
             disabled={pending}
             required
           />
+
+          <p className="text-xs leading-relaxed text-muted">
+            Slutför aktiveringen inom
+            10 minuter. Om du lämnar sidan
+            kan du behöva en ny
+            aktiveringskod.
+          </p>
         </>
       )}
 
@@ -237,7 +363,10 @@ export function TwoFactorSetup() {
         size="lg"
         disabled={
           pending ||
-          (Boolean(qrCode) && code.length !== 6)
+          (
+            Boolean(setup) &&
+            code.length !== 6
+          )
         }
         className="w-full"
       >
@@ -247,7 +376,7 @@ export function TwoFactorSetup() {
             className="animate-spin"
             aria-hidden="true"
           />
-        ) : qrCode ? (
+        ) : setup ? (
           "Aktivera tvåfaktorsautentisering"
         ) : (
           "Fortsätt"
