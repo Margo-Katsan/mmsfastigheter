@@ -18,12 +18,12 @@ export const adminNavigation = [
     adminOnly: true,
   },
   {
-  label: "Fastigheter",
-  href: "/admin/fastigheter",
-  icon: Building2,
-  enabled: true,
-  adminOnly: true,
-},
+    label: "Fastigheter",
+    href: "/admin/fastigheter",
+    icon: Building2,
+    enabled: true,
+    adminOnly: true,
+  },
   {
     label: "Projekt",
     href: "/admin/projekt",
@@ -50,7 +50,7 @@ export const adminNavigation = [
     href: "/admin/media",
     icon: Images,
     enabled: true,
-    adminOnly: false
+    adminOnly: false,
   },
   {
     label: "Inställningar",
@@ -63,6 +63,7 @@ export const adminNavigation = [
     label: "Säkerhet",
     href: "/admin/sakerhet",
     icon: ShieldCheck,
-    enabled: false,
+    enabled: true,
+    adminOnly: false,
   },
 ];
