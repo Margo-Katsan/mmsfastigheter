@@ -12,13 +12,22 @@ import { SectionHeading } from "@/components/ui/SectionHeading";
 import { ContactCard } from "@/components/ui/ContactCard";
 import { buttonStyles } from "@/components/ui/Button";
 
-import { company } from "@/data/company";
+import {
+  getPublicTeam,
+} from "@/lib/public/team";
 
-export function CompanyTeam() {
-  const { projects, finance, maintenance } =
-    company.contacts;
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
 
-  const team = [projects, finance];
+export async function CompanyTeam() {
+  const [team, settings] = await Promise.all([
+    getPublicTeam(),
+    getPublicSiteSettings(),
+  ]);
+
+  const maintenanceEmail =
+    settings?.maintenanceEmail?.trim() || null;
 
   return (
     <section
@@ -34,34 +43,74 @@ export function CompanyTeam() {
         />
 
         <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+
           {/* Employees */}
-          {team.map((member) => (
-            <article
-              key={member.name}
-              className="flex flex-col rounded-card border border-border bg-surface p-6 shadow-card sm:p-8"
-            >
-              <ContactCard {...member} />
+          {team.map((member) => {
+            const hasPhone = Boolean(
+              member.phone && member.phoneHref
+            );
 
-              <p className="mt-6 text-sm leading-relaxed text-muted">
-                {member.role === "Projektansvarig"
-                  ? "Kontakt för våra fastigheter, utvecklingsprojekt och objekt till salu eller uthyrning."
-                  : "Kontakt för frågor som rör ekonomi."}
-              </p>
+            const firstName =
+              member.name.trim().split(/\s+/)[0];
 
-              <div className="mt-auto pt-6">
-                <a
-                  href={`tel:${member.phoneHref}`}
-                  className={buttonStyles({
-                    variant: "outline",
-                    className: "w-full",
-                  })}
-                >
-                  <Phone size={16} aria-hidden="true" />
-                  Ring {member.name.split(" ")[0]}
-                </a>
-              </div>
-            </article>
-          ))}
+            return (
+              <article
+                key={member.id}
+                className="flex min-w-0 flex-col rounded-card border border-border bg-surface p-6 shadow-card sm:p-8"
+              >
+                <ContactCard
+                  name={member.name}
+                  role={member.role}
+                  phone={member.phone}
+                  phoneHref={member.phoneHref}
+                  email={member.email}
+                  image={member.imageUrl}
+                />
+
+                {member.description && (
+                  <p className="mt-6 whitespace-pre-line break-words text-sm leading-relaxed text-muted">
+                    {member.description}
+                  </p>
+                )}
+
+                {(hasPhone || member.email) && (
+                  <div className="mt-auto pt-6">
+                    {hasPhone ? (
+                      <a
+                        href={`tel:${member.phoneHref}`}
+                        className={buttonStyles({
+                          variant: "outline",
+                          className: "w-full",
+                        })}
+                      >
+                        <Phone
+                          size={16}
+                          aria-hidden="true"
+                        />
+
+                        Ring {firstName}
+                      </a>
+                    ) : (
+                      <a
+                        href={`mailto:${member.email}`}
+                        className={buttonStyles({
+                          variant: "outline",
+                          className: "w-full",
+                        })}
+                      >
+                        <Mail
+                          size={16}
+                          aria-hidden="true"
+                        />
+
+                        Mejla {firstName}
+                      </a>
+                    )}
+                  </div>
+                )}
+              </article>
+            );
+          })}
 
           {/* Tenant services */}
           <article className="flex min-w-0 flex-col rounded-card border border-border bg-surface p-6 shadow-card sm:p-8">
@@ -92,20 +141,22 @@ export function CompanyTeam() {
               till oss.
             </p>
 
-            <a
-              href={`mailto:${maintenance.email}`}
-              className="mt-4 flex items-start gap-2 text-sm text-primary hover:underline"
-            >
-              <Mail
-                size={16}
-                className="mt-0.5 shrink-0"
-                aria-hidden="true"
-              />
+            {maintenanceEmail && (
+              <a
+                href={`mailto:${maintenanceEmail}`}
+                className="mt-4 flex items-start gap-2 text-sm text-primary hover:underline"
+              >
+                <Mail
+                  size={16}
+                  className="mt-0.5 shrink-0"
+                  aria-hidden="true"
+                />
 
-              <span className="min-w-0 break-all">
-                {maintenance.email}
-              </span>
-            </a>
+                <span className="min-w-0 break-all">
+                  {maintenanceEmail}
+                </span>
+              </a>
+            )}
 
             <div className="mt-auto pt-6">
               <Link

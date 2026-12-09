@@ -7,6 +7,7 @@ import {
   Maximize,
   Building2,
   Phone,
+  Mail,
 } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
@@ -23,7 +24,9 @@ import {
   getPublicSiteSettings,
 } from "@/lib/public/site-settings";
 
-import { company } from "@/data/company";
+import {
+  getPublicProjectContact,
+} from "@/lib/public/project-contact";
 
 import type { Property } from "@/types/property";
 
@@ -34,15 +37,24 @@ type PropertyDetailsProps = {
 export async function PropertyDetails({
   property,
 }: PropertyDetailsProps) {
-  const settings = await getPublicSiteSettings();
+  const [settings, contact] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicProjectContact(),
+  ]);
 
-  const region =
-    settings?.region ?? company.region;
+  const region = settings?.region?.trim() || null;
 
   const companyName =
     settings?.companyName ?? "MMS Fastigheter";
 
-  const contact = company.contacts.projects;
+  const hasPhone = Boolean(
+    contact?.phone?.trim() &&
+    contact?.phoneHref?.trim()
+  );
+
+  const hasEmail = Boolean(
+    contact?.email?.trim()
+  );
 
   const contactHref = `/kontakt?objekt=${encodeURIComponent(
     property.id
@@ -71,7 +83,7 @@ export async function PropertyDetails({
     },
     {
       label: "Region",
-      value: region,
+      value: region ?? "Ej angivet",
     },
     {
       label: "Fastighetstyp",
@@ -90,6 +102,7 @@ export async function PropertyDetails({
   return (
     <section className="bg-background pt-8 pb-16 lg:pt-12 lg:pb-24">
       <Container>
+
         {/* Breadcrumbs */}
         <Breadcrumbs
           items={[
@@ -106,7 +119,7 @@ export async function PropertyDetails({
         {/* Main property section */}
         <div className="mt-8 grid items-start gap-10 lg:mt-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 xl:gap-20">
 
-          {/* Left column: Property image */}
+          {/* Property image */}
           <div className="min-w-0">
             <div className="relative aspect-[4/3] overflow-hidden rounded-card border border-border bg-surface">
               <PropertyImage
@@ -130,7 +143,7 @@ export async function PropertyDetails({
             </div>
           </div>
 
-          {/* Right column: Property information */}
+          {/* Property information */}
           <div className="min-w-0">
             <Badge className="mb-5 px-4 py-2">
               {property.status}
@@ -148,7 +161,8 @@ export async function PropertyDetails({
                 aria-hidden="true"
               />
 
-              {property.location}, {region}
+              {property.location}
+              {region ? `, ${region}` : ""}
             </div>
 
             {/* Key facts */}
@@ -189,16 +203,24 @@ export async function PropertyDetails({
             </dl>
 
             {/* Contact person */}
-            <div className="mt-7">
-              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-                Din kontakt
-              </p>
+            {contact && (
+              <div className="mt-7">
+                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+                  Din kontakt
+                </p>
 
-              <ContactCard {...contact} />
-            </div>
+                <ContactCard {...contact} />
+              </div>
+            )}
 
             {/* CTA buttons */}
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div
+              className={`mt-8 grid gap-3 ${
+                hasPhone || hasEmail
+                  ? "sm:grid-cols-2"
+                  : ""
+              }`}
+            >
               <Link
                 href={contactHref}
                 className={buttonStyles({
@@ -215,21 +237,39 @@ export async function PropertyDetails({
                 />
               </Link>
 
-              <a
-                href={`tel:${contact.phoneHref}`}
-                className={buttonStyles({
-                  variant: "outline",
-                  size: "lg",
-                  className: "w-full",
-                })}
-              >
-                <Phone
-                  size={17}
-                  aria-hidden="true"
-                />
+              {hasPhone ? (
+                <a
+                  href={`tel:${contact?.phoneHref}`}
+                  className={buttonStyles({
+                    variant: "outline",
+                    size: "lg",
+                    className: "w-full",
+                  })}
+                >
+                  <Phone
+                    size={17}
+                    aria-hidden="true"
+                  />
 
-                Ring oss
-              </a>
+                  Ring oss
+                </a>
+              ) : hasEmail ? (
+                <a
+                  href={`mailto:${contact?.email}`}
+                  className={buttonStyles({
+                    variant: "outline",
+                    size: "lg",
+                    className: "w-full",
+                  })}
+                >
+                  <Mail
+                    size={17}
+                    aria-hidden="true"
+                  />
+
+                  Mejla oss
+                </a>
+              ) : null}
             </div>
 
             <p className="mt-4 text-xs leading-relaxed text-muted">
@@ -241,7 +281,6 @@ export async function PropertyDetails({
 
         {/* Property description */}
         <div className="mt-16 grid items-start gap-12 border-t border-border pt-12 lg:mt-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
-
           <div>
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               Objektinformation

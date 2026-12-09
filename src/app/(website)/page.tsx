@@ -6,6 +6,7 @@ import { FeaturedProperties } from "@/components/sections/FeaturedProperties";
 import { Projects } from "@/components/sections/Projects";
 import { About } from "@/components/sections/About";
 import { ContactCTA } from "@/components/sections/ContactCTA";
+import { ContactCTASkeleton } from "@/components/sections/ContactCTASkeleton";
 
 import { Container } from "@/components/ui/Container";
 
@@ -30,7 +31,7 @@ function StatisticsSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="animate-pulse border-y border-border bg-surface"
+      className="border-y border-border bg-surface motion-safe:animate-pulse"
     >
       <Container>
         <div className="grid divide-y divide-border md:grid-cols-3 md:divide-x md:divide-y-0">
@@ -57,7 +58,7 @@ function FeaturedPropertiesSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="animate-pulse bg-background py-16 lg:py-24"
+      className="bg-background py-16 motion-safe:animate-pulse lg:py-24"
     >
       <Container>
         <div className="space-y-4">
@@ -99,7 +100,7 @@ function ProjectsSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="animate-pulse border-y border-border bg-surface py-16 lg:py-24"
+      className="border-y border-border bg-surface py-16 motion-safe:animate-pulse lg:py-24"
     >
       <Container>
         <div className="space-y-4">
@@ -137,6 +138,60 @@ function ProjectsSkeleton() {
   );
 }
 
+function AboutSkeleton() {
+  return (
+    <section
+      aria-hidden="true"
+      className="bg-background py-16 motion-safe:animate-pulse lg:py-24"
+    >
+      <Container>
+        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+
+          <div className="relative pb-8 pr-6 sm:pr-10">
+            <div className="aspect-[5/4] rounded-card bg-border lg:aspect-[4/5]" />
+
+            <div className="absolute right-0 bottom-0 rounded-card bg-primary px-8 py-6 sm:px-12 sm:py-8">
+              <div className="h-14 w-24 rounded bg-white/15" />
+
+              <div className="my-4 h-px w-10 bg-accent" />
+
+              <div className="h-4 w-28 rounded bg-white/15" />
+            </div>
+          </div>
+
+          <div className="space-y-5">
+            <div className="h-4 w-40 rounded bg-border" />
+
+            <div className="h-12 w-full rounded bg-border" />
+
+            <div className="h-12 w-4/5 rounded bg-border" />
+
+            {Array.from({ length: 6 }).map((_, index) => (
+              <div
+                key={index}
+                className="h-4 w-full rounded bg-border"
+              />
+            ))}
+
+            <div className="h-12 w-40 rounded-button bg-border" />
+
+            <div className="mt-10 flex items-center gap-4 border-t border-border pt-8">
+              <div className="size-20 shrink-0 rounded-full bg-border" />
+
+              <div className="flex-1 space-y-3">
+                <div className="h-5 w-40 max-w-full rounded bg-border" />
+
+                <div className="h-4 w-28 max-w-full rounded bg-border" />
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </Container>
+    </section>
+  );
+}
+
 export default function Home() {
   return (
     <main className="flex-1">
@@ -157,9 +212,13 @@ export default function Home() {
         <Projects />
       </Suspense>
 
-      <About />
+      <Suspense fallback={<AboutSkeleton />}>
+        <About />
+      </Suspense>
 
-      <ContactCTA />
+      <Suspense fallback={<ContactCTASkeleton />}>
+        <ContactCTA />
+      </Suspense>
     </main>
   );
 }

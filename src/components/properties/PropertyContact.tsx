@@ -1,13 +1,18 @@
 import Link from "next/link";
+
 import {
   Phone,
+  Mail,
   ArrowRight,
   MessageSquare,
 } from "lucide-react";
 
 import { ContactCard } from "@/components/ui/ContactCard";
 import { buttonStyles } from "@/components/ui/Button";
-import { company } from "@/data/company";
+
+import {
+  getPublicProjectContact,
+} from "@/lib/public/project-contact";
 
 import type { Property } from "@/types/property";
 
@@ -15,14 +20,24 @@ type PropertyContactProps = {
   property: Property;
 };
 
-export function PropertyContact({
+export async function PropertyContact({
   property,
 }: PropertyContactProps) {
-  const contact = company.contacts.projects;
+  const contact =
+    await getPublicProjectContact();
 
   const contactHref = `/kontakt?objekt=${encodeURIComponent(
     property.id
   )}`;
+
+  const hasPhone = Boolean(
+    contact?.phone?.trim() &&
+    contact?.phoneHref?.trim()
+  );
+
+  const hasEmail = Boolean(
+    contact?.email?.trim()
+  );
 
   return (
     <aside
@@ -51,31 +66,59 @@ export function PropertyContact({
         {property.location}.
       </p>
 
-      <div className="my-6 border-y border-border py-6">
-        <ContactCard {...contact} />
-      </div>
+      {contact && (
+        <div className="my-6 border-y border-border py-6">
+          <ContactCard {...contact} />
+        </div>
+      )}
 
-      <div className="flex flex-col gap-3">
-        <a
-          href={`tel:${contact.phoneHref}`}
-          className={buttonStyles({
-            size: "lg",
-            className: "w-full",
-          })}
-        >
-          <Phone size={17} aria-hidden="true" />
-          Ring oss
-        </a>
+      <div className="mt-6 flex flex-col gap-3">
+
+        {hasPhone ? (
+          <a
+            href={`tel:${contact?.phoneHref}`}
+            className={buttonStyles({
+              size: "lg",
+              className: "w-full",
+            })}
+          >
+            <Phone
+              size={17}
+              aria-hidden="true"
+            />
+
+            Ring oss
+          </a>
+        ) : hasEmail ? (
+          <a
+            href={`mailto:${contact?.email}`}
+            className={buttonStyles({
+              size: "lg",
+              className: "w-full",
+            })}
+          >
+            <Mail
+              size={17}
+              aria-hidden="true"
+            />
+
+            Mejla oss
+          </a>
+        ) : null}
 
         <Link
           href={contactHref}
           className={buttonStyles({
-            variant: "outline",
+            variant:
+              hasPhone || hasEmail
+                ? "outline"
+                : "primary",
             size: "lg",
             className: "w-full",
           })}
         >
-          Skicka förfrågan
+          {property.ctaLabel?.trim() ||
+            "Skicka förfrågan"}
 
           <ArrowRight
             size={17}

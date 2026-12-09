@@ -5,10 +5,11 @@ import {
   updateTag,
 } from "next/cache";
 
+import { redirect } from "next/navigation";
+
 import {
   PUBLIC_CACHE_TAGS,
 } from "@/lib/public/cache";
-import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/prisma";
 
@@ -62,10 +63,12 @@ function parseTeamForm(formData: FormData) {
 
 function revalidateTeamPages() {
   updateTag(PUBLIC_CACHE_TAGS.team);
+  updateTag(PUBLIC_CACHE_TAGS.siteSettings);
 
   revalidatePath("/admin");
   revalidatePath("/admin/medarbetare");
   revalidatePath("/admin/media");
+  revalidatePath("/admin/installningar");
 
   revalidatePath("/", "layout");
 }

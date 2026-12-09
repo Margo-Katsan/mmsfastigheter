@@ -10,7 +10,7 @@ import { ContactFormSection } from "@/components/contact/ContactFormSection";
 export const metadata = createMetadata({
   title: "Kontakt",
   description:
-    "Kontakta MMS Fastigheter för frågor om fastigheter, uthyrning, försäljning och utvecklingsprojekt i Skåne.",
+    "Kontakta MMS Fastigheter för frågor om fastigheter, uthyrning, försäljning och utvecklingsprojekt.",
   path: "/kontakt",
 });
 
@@ -19,6 +19,65 @@ type ContactPageProps = {
     objekt?: string | string[];
   }>;
 };
+
+function ContactInformationSkeleton() {
+  return (
+    <div
+      role="status"
+      aria-label="Laddar kontaktuppgifter"
+      className="space-y-6 motion-safe:animate-pulse"
+    >
+      <div className="space-y-3">
+        <div className="h-9 w-48 rounded bg-border" />
+
+        <div className="h-4 w-full rounded bg-border" />
+      </div>
+
+      {Array.from({ length: 3 }).map((_, index) => (
+        <div
+          key={index}
+          className="rounded-card border border-border bg-surface p-6 shadow-card"
+        >
+          <div className="flex items-center gap-4">
+            <div className="size-16 shrink-0 rounded-full bg-border" />
+
+            <div className="min-w-0 flex-1 space-y-3">
+              <div className="h-5 w-3/4 rounded bg-border" />
+
+              <div className="h-4 w-2/3 rounded bg-border" />
+
+              <div className="h-4 w-full rounded bg-border" />
+            </div>
+          </div>
+
+          <div className="mt-5 space-y-3 border-t border-border pt-5">
+            <div className="h-4 w-full rounded bg-border" />
+
+            <div className="h-4 w-4/5 rounded bg-border" />
+          </div>
+        </div>
+      ))}
+
+      <div className="rounded-card bg-primary p-6 sm:p-8">
+        <div className="size-12 rounded-full bg-white/10" />
+
+        <div className="mt-5 h-8 w-3/4 rounded bg-white/15" />
+
+        <div className="mt-4 space-y-3">
+          <div className="h-4 w-full rounded bg-white/10" />
+
+          <div className="h-4 w-4/5 rounded bg-white/10" />
+        </div>
+
+        <div className="mt-6 h-11 rounded-button bg-white/15" />
+      </div>
+
+      <span className="sr-only">
+        Laddar kontaktuppgifter...
+      </span>
+    </div>
+  );
+}
 
 function ContactFormSkeleton() {
   return (
@@ -61,6 +120,7 @@ export default function ContactPage({
 }: ContactPageProps) {
   return (
     <main className="flex-1 bg-background">
+
       {/* Page heading */}
       <section className="border-b border-border bg-surface py-10 sm:py-14 lg:py-16">
         <Container>
@@ -88,13 +148,21 @@ export default function ContactPage({
       <section className="py-12 lg:py-20">
         <Container>
           <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
-            <ContactInformation />
 
-            <Suspense fallback={<ContactFormSkeleton />}>
+            <Suspense
+              fallback={<ContactInformationSkeleton />}
+            >
+              <ContactInformation />
+            </Suspense>
+
+            <Suspense
+              fallback={<ContactFormSkeleton />}
+            >
               <ContactFormSection
                 searchParams={searchParams}
               />
             </Suspense>
+
           </div>
         </Container>
       </section>

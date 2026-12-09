@@ -1,13 +1,16 @@
 import {
   Wrench,
   Mail,
+  Phone,
   Info,
   ClipboardList,
   Camera,
   Send,
 } from "lucide-react";
 
-import { company } from "@/data/company";
+import {
+  getPublicSiteSettings,
+} from "@/lib/public/site-settings";
 
 const steps = [
   {
@@ -30,11 +33,25 @@ const steps = [
   },
 ];
 
-export function FaultReportInformation() {
-  const { maintenance } = company.contacts;
+export async function FaultReportInformation() {
+  const settings = await getPublicSiteSettings();
+
+  const maintenanceEmail =
+    settings?.maintenanceEmail?.trim() || null;
+
+  const emergencyPhone =
+    settings?.emergencyPhone?.trim() || null;
+
+  const emergencyPhoneHref =
+    settings?.emergencyPhoneHref?.trim() || null;
+
+  const hasEmergencyPhone = Boolean(
+    emergencyPhone && emergencyPhoneHref
+  );
 
   return (
     <aside className="space-y-6">
+
       {/* Emergency information */}
       <div className="rounded-card border border-accent/30 bg-accent/10 p-6">
         <Info
@@ -66,6 +83,43 @@ export function FaultReportInformation() {
         </p>
       </div>
 
+      {/* Urgent property issues */}
+      {hasEmergencyPhone && (
+        <div className="rounded-card border border-border bg-surface p-6 shadow-card">
+          <div className="flex size-11 items-center justify-center rounded-full bg-primary/10">
+            <Phone
+              size={22}
+              strokeWidth={1.5}
+              className="text-primary"
+              aria-hidden="true"
+            />
+          </div>
+
+          <h2 className="mt-4 font-display text-2xl text-foreground">
+            Akuta fastighetsärenden
+          </h2>
+
+          <p className="mt-3 text-sm leading-relaxed text-muted">
+            Vid akuta fel i fastigheten som inte
+            kan vänta på vanlig handläggning,
+            kontakta oss på följande nummer.
+          </p>
+
+          <a
+            href={`tel:${emergencyPhoneHref}`}
+            className="mt-5 flex items-center gap-3 rounded-button border border-primary/20 p-4 text-sm font-semibold text-primary transition-colors hover:bg-primary/5"
+          >
+            <Phone
+              size={18}
+              className="shrink-0"
+              aria-hidden="true"
+            />
+
+            {emergencyPhone}
+          </a>
+        </div>
+      )}
+
       {/* Instructions */}
       <div className="rounded-card border border-border bg-surface p-6 sm:p-8">
         <h2 className="font-display text-2xl text-foreground">
@@ -73,67 +127,71 @@ export function FaultReportInformation() {
         </h2>
 
         <div className="mt-7 space-y-7">
-          {steps.map(({ title, description, icon: Icon }) => (
-            <div
-              key={title}
-              className="flex items-start gap-4"
-            >
-              <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
-                <Icon
-                  size={20}
-                  strokeWidth={1.5}
-                  className="text-primary"
-                  aria-hidden="true"
-                />
-              </div>
+          {steps.map(
+            ({ title, description, icon: Icon }) => (
+              <div
+                key={title}
+                className="flex items-start gap-4"
+              >
+                <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                  <Icon
+                    size={20}
+                    strokeWidth={1.5}
+                    className="text-primary"
+                    aria-hidden="true"
+                  />
+                </div>
 
-              <div>
-                <p className="text-sm font-semibold text-foreground">
-                  {title}
-                </p>
+                <div>
+                  <p className="text-sm font-semibold text-foreground">
+                    {title}
+                  </p>
 
-                <p className="mt-1 text-sm leading-relaxed text-muted">
-                  {description}
-                </p>
+                  <p className="mt-1 text-sm leading-relaxed text-muted">
+                    {description}
+                  </p>
+                </div>
               </div>
-            </div>
-          ))}
+            )
+          )}
         </div>
       </div>
 
       {/* Alternative contact */}
-      <div className="rounded-card bg-primary p-6 text-white sm:p-8">
-        <Wrench
-          size={29}
-          strokeWidth={1.5}
-          className="text-accent"
-          aria-hidden="true"
-        />
-
-        <h2 className="mt-5 font-display text-2xl text-white">
-          Behöver du hjälp?
-        </h2>
-
-        <p className="mt-3 text-sm leading-relaxed text-white/75">
-          Du kan även skicka din felanmälan
-          direkt till oss via e-post.
-        </p>
-
-        <a
-          href={`mailto:${maintenance.email}`}
-          className="mt-6 flex items-start gap-3 rounded-button border border-white/20 p-4 text-sm transition-colors hover:bg-white/10"
-        >
-          <Mail
-            size={18}
-            className="shrink-0 text-accent"
+      {maintenanceEmail && (
+        <div className="rounded-card bg-primary p-6 text-white sm:p-8">
+          <Wrench
+            size={29}
+            strokeWidth={1.5}
+            className="text-accent"
             aria-hidden="true"
           />
 
-          <span className="min-w-0 break-all">
-            {maintenance.email}
-          </span>
-        </a>
-      </div>
+          <h2 className="mt-5 font-display text-2xl text-white">
+            Behöver du hjälp?
+          </h2>
+
+          <p className="mt-3 text-sm leading-relaxed text-white/75">
+            Du kan även skicka din felanmälan
+            direkt till oss via e-post.
+          </p>
+
+          <a
+            href={`mailto:${maintenanceEmail}`}
+            className="mt-6 flex items-start gap-3 rounded-button border border-white/20 p-4 text-sm transition-colors hover:bg-white/10"
+          >
+            <Mail
+              size={18}
+              className="shrink-0 text-accent"
+              aria-hidden="true"
+            />
+
+            <span className="min-w-0 break-all">
+              {maintenanceEmail}
+            </span>
+          </a>
+        </div>
+      )}
     </aside>
   );
 }

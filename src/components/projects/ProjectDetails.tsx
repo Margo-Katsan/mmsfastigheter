@@ -6,6 +6,7 @@ import {
   MapPin,
   Building2,
   Phone,
+  Mail,
 } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
@@ -15,13 +16,15 @@ import { PropertyImage } from "@/components/ui/PropertyImage";
 import { ContactCard } from "@/components/ui/ContactCard";
 import { buttonStyles } from "@/components/ui/Button";
 
-import { company } from "@/data/company";
-
 import { getPropertyTypeLabel } from "@/lib/property-utils";
 
 import {
   getPublicSiteSettings,
 } from "@/lib/public/site-settings";
+
+import {
+  getPublicProjectContact,
+} from "@/lib/public/project-contact";
 
 import type { Property } from "@/types/property";
 
@@ -32,11 +35,22 @@ type ProjectDetailsProps = {
 export async function ProjectDetails({
   project,
 }: ProjectDetailsProps) {
-  const settings = await getPublicSiteSettings();
+  const [settings, contact] = await Promise.all([
+    getPublicSiteSettings(),
+    getPublicProjectContact(),
+  ]);
 
-  const region = settings?.region ?? company.region;
+  const region =
+    settings?.region?.trim() || null;
 
-  const contact = company.contacts.projects;
+  const hasPhone = Boolean(
+    contact?.phone?.trim() &&
+    contact?.phoneHref?.trim()
+  );
+
+  const hasEmail = Boolean(
+    contact?.email?.trim()
+  );
 
   const contactHref = `/kontakt?objekt=${encodeURIComponent(
     project.id
@@ -71,7 +85,7 @@ export async function ProjectDetails({
     },
     {
       label: "Region",
-      value: region,
+      value: region ?? "Ej angivet",
     },
     {
       label: "Fastighetstyp",
@@ -90,6 +104,8 @@ export async function ProjectDetails({
   return (
     <section className="bg-background pt-8 pb-16 lg:pt-12 lg:pb-24">
       <Container>
+
+        {/* Breadcrumbs */}
         <Breadcrumbs
           items={[
             {
@@ -145,7 +161,8 @@ export async function ProjectDetails({
                 aria-hidden="true"
               />
 
-              {project.location}, {region}
+              {project.location}
+              {region ? `, ${region}` : ""}
             </div>
 
             {/* Key facts */}
@@ -179,23 +196,31 @@ export async function ProjectDetails({
                   Område
                 </dt>
 
-                <dd className="mt-2 font-display text-3xl text-primary">
+                <dd className="mt-2 break-words font-display text-3xl text-primary">
                   {project.location}
                 </dd>
               </div>
             </dl>
 
-            {/* Contact */}
-            <div className="mt-7">
-              <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-                Projektansvarig
-              </p>
+            {/* Project contact */}
+            {contact && (
+              <div className="mt-7">
+                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+                  Din kontakt för projekt
+                </p>
 
-              <ContactCard {...contact} />
-            </div>
+                <ContactCard {...contact} />
+              </div>
+            )}
 
             {/* CTA buttons */}
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div
+              className={`mt-8 grid gap-3 ${
+                hasPhone || hasEmail
+                  ? "sm:grid-cols-2"
+                  : ""
+              }`}
+            >
               <Link
                 href={contactHref}
                 className={buttonStyles({
@@ -212,21 +237,39 @@ export async function ProjectDetails({
                 />
               </Link>
 
-              <a
-                href={`tel:${contact.phoneHref}`}
-                className={buttonStyles({
-                  variant: "outline",
-                  size: "lg",
-                  className: "w-full",
-                })}
-              >
-                <Phone
-                  size={17}
-                  aria-hidden="true"
-                />
+              {hasPhone ? (
+                <a
+                  href={`tel:${contact?.phoneHref}`}
+                  className={buttonStyles({
+                    variant: "outline",
+                    size: "lg",
+                    className: "w-full",
+                  })}
+                >
+                  <Phone
+                    size={17}
+                    aria-hidden="true"
+                  />
 
-                Ring oss
-              </a>
+                  Ring oss
+                </a>
+              ) : hasEmail ? (
+                <a
+                  href={`mailto:${contact?.email}`}
+                  className={buttonStyles({
+                    variant: "outline",
+                    size: "lg",
+                    className: "w-full",
+                  })}
+                >
+                  <Mail
+                    size={17}
+                    aria-hidden="true"
+                  />
+
+                  Mejla oss
+                </a>
+              ) : null}
             </div>
           </div>
         </div>
@@ -281,7 +324,7 @@ export async function ProjectDetails({
                     {label}
                   </dt>
 
-                  <dd className="text-right text-sm font-medium text-foreground">
+                  <dd className="break-words text-right text-sm font-medium text-foreground">
                     {value}
                   </dd>
                 </div>

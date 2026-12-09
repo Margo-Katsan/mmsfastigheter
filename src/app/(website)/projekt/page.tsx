@@ -5,7 +5,9 @@ import { createMetadata } from "@/lib/seo";
 import { Container } from "@/components/ui/Container";
 import { Breadcrumbs } from "@/components/ui/Breadcrumbs";
 import { ProjectCard } from "@/components/ui/ProjectCard";
+
 import { ContactCTA } from "@/components/sections/ContactCTA";
+import { ContactCTASkeleton } from "@/components/sections/ContactCTASkeleton";
 
 import {
   getWebsiteProjects,
@@ -65,7 +67,7 @@ function ProjectListingsSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="motion-safe:animate-pulse py-12 lg:py-20"
+      className="py-12 motion-safe:animate-pulse lg:py-20"
     >
       <Container>
         <div className="flex items-center justify-between gap-4">
@@ -106,6 +108,7 @@ function ProjectListingsSkeleton() {
 export default function ProjectsPage() {
   return (
     <main className="flex-1 bg-background">
+
       {/* Page heading */}
       <section className="border-b border-border bg-surface py-10 sm:py-14 lg:py-16">
         <Container>
@@ -134,7 +137,11 @@ export default function ProjectsPage() {
         <ProjectListings />
       </Suspense>
 
-      <ContactCTA />
+      {/* Contact CTA */}
+      <Suspense fallback={<ContactCTASkeleton />}>
+        <ContactCTA />
+      </Suspense>
+
     </main>
   );
 }

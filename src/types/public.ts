@@ -88,5 +88,7 @@ export type PublicSiteSettings = {
   instagramUrl: string | null;
   linkedinUrl: string | null;
 
+  projectContactId: string | null;
+
   updatedAt: Date;
 };

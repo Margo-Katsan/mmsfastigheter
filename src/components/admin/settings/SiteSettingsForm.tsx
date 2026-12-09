@@ -16,11 +16,14 @@ import {
   CircleCheck,
   Info,
   RotateCcw,
+  Users,
+  AlertCircle,
 } from "lucide-react";
 
 import Link from "next/link";
 
 import { Button } from "@/components/ui/Button";
+import { ContactCard } from "@/components/ui/ContactCard";
 
 import {
   updateSiteSettings,
@@ -32,10 +35,12 @@ import type {
   SiteSettingsData,
   SiteSettingsFormValues,
   SiteSettingsActionState,
+  ProjectContactOption,
 } from "@/types/site-settings";
 
 type Props = {
   settings: SiteSettingsData;
+  projectContactOptions: ProjectContactOption[];
 };
 
 function getInitialValues(
@@ -55,6 +60,7 @@ function getInitialValues(
     description: settings.description,
 
     development: settings.development,
+    projectContactId: settings.projectContactId ?? "",
   };
 }
 
@@ -66,6 +72,7 @@ const textareaClassName =
 
 export function SiteSettingsForm({
   settings,
+  projectContactOptions,
 }: Props) {
   const [values, setValues] =
     useState<SiteSettingsFormValues>(
@@ -96,6 +103,10 @@ export function SiteSettingsForm({
   }
 
   const errors = state.errors;
+  const selectedContact = projectContactOptions.find(
+    (member) => member.id === values.projectContactId
+  );
+  const invalidContact = Boolean(values.projectContactId && !selectedContact?.isActive);
 
   const areaNumber = Number(
     values.propertyArea
@@ -321,6 +332,72 @@ export function SiteSettingsForm({
 
           </section>
 
+          {/* Project contact */}
+          <section className="rounded-card border border-border bg-surface p-6 shadow-card">
+            <div className="flex items-start gap-4">
+              <div className="flex size-11 shrink-0 items-center justify-center rounded-button bg-primary/10 text-primary">
+                <Users size={22} aria-hidden="true" />
+              </div>
+              <div>
+                <h2 className="font-display text-2xl">Projektkontakt</h2>
+                <p className="mt-2 text-sm text-muted">
+                  Välj ansvarig kontaktperson för fastigheter och projekt.
+                </p>
+              </div>
+            </div>
+            <div className="mt-6 space-y-4">
+              <label htmlFor="projectContactId" className="block text-sm font-medium">
+                Ansvarig medarbetare
+              </label>
+              <select
+                id="projectContactId"
+                name="projectContactId"
+                value={values.projectContactId}
+                disabled={pending}
+                onChange={(event) => changeValue("projectContactId", event.target.value)}
+                aria-invalid={Boolean(errors?.projectContactId) || invalidContact}
+                aria-describedby="project-contact-help"
+                className={cn(inputClassName, (errors?.projectContactId || invalidContact) && "border-red-500")}
+              >
+                <option value="">Företagets kontaktuppgifter</option>
+                {values.projectContactId && !selectedContact && (
+                  <option value={values.projectContactId} disabled>Tidigare kontaktperson (saknas)</option>
+                )}
+                {projectContactOptions.map((member) => (
+                  <option key={member.id} value={member.id} disabled={!member.isActive}>
+                    {member.name} – {member.role}{!member.isActive ? " (Inaktiv)" : ""}
+                  </option>
+                ))}
+              </select>
+              <p id="project-contact-help" className="text-xs text-muted">
+                Endast aktiva medarbetare kan väljas. Om ingen väljs visas företagets kontaktuppgifter.
+              </p>
+              {invalidContact && (
+                <div role="alert" className="flex items-start gap-2 rounded-button border border-amber-200 bg-amber-50 p-3 text-sm text-amber-800">
+                  <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
+                  <p>Den tidigare kontaktpersonen är inte tillgänglig. Välj en aktiv medarbetare eller företagets kontaktuppgifter innan du sparar.</p>
+                </div>
+              )}
+              {errors?.projectContactId?.[0] && (
+                <p role="alert" className="text-xs text-red-600">{errors.projectContactId[0]}</p>
+              )}
+              <div className="rounded-card border border-border bg-background p-4">
+                <p className="mb-4 text-xs font-medium uppercase tracking-wider text-muted">Förhandsvisning</p>
+                {selectedContact?.isActive ? (
+                  <ContactCard name={selectedContact.name} role={selectedContact.role} phone={selectedContact.phone} phoneHref={selectedContact.phoneHref} email={selectedContact.email} image={selectedContact.imageUrl} />
+                ) : (
+                  <div className="flex items-center gap-3">
+                    <Building2 size={26} className="shrink-0 text-primary" aria-hidden="true" />
+                    <div className="min-w-0">
+                      <p className="break-words font-semibold">{settings.companyName}</p>
+                      <p className="text-sm text-muted">Företagets kontaktuppgifter</p>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+          </section>
+
           {/* Website content */}
 
           <section className="rounded-card border border-border bg-surface p-6 shadow-card">
@@ -414,8 +491,6 @@ export function SiteSettingsForm({
                   id="development"
                   name="development"
                   rows={9}
-                  required
-                  minLength={10}
                   maxLength={15000}
                   disabled={pending}
                   value={values.development}
@@ -646,7 +721,7 @@ export function SiteSettingsForm({
         <Button
           type="submit"
           size="lg"
-          disabled={pending}
+          disabled={pending || invalidContact}
         >
           {pending ? (
             <LoaderCircle

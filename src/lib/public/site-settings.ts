@@ -60,6 +60,8 @@ export async function getPublicSiteSettings():
       instagramUrl: true,
       linkedinUrl: true,
 
+      projectContactId: true,
+
       updatedAt: true,
     },
   });
