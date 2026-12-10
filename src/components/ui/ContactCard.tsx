@@ -46,23 +46,24 @@ export function ContactCard({
     >
       {/* Employee photo */}
       <div className="relative flex size-16 shrink-0 items-center justify-center overflow-hidden rounded-full bg-primary/10 sm:size-20">
-        {image ? (
-          <Image
-            src={image}
-            alt={name}
-            fill
-            sizes="80px"
-            className="object-cover"
-          />
-        ) : (
-          <UserRound
-            size={32}
-            strokeWidth={1.25}
-            className="text-primary"
-            aria-hidden="true"
-          />
-        )}
-      </div>
+  {image ? (
+    <Image
+      src={image}
+      alt={name}
+      width={80}
+      height={80}
+      quality={95}
+      className="h-full w-full object-cover"
+    />
+  ) : (
+    <UserRound
+      size={32}
+      strokeWidth={1.25}
+      className="text-primary"
+      aria-hidden="true"
+    />
+  )}
+</div>
 
       {/* Employee information */}
       <div className="min-w-0 flex-1">
