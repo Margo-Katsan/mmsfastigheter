@@ -6,7 +6,6 @@ import {
 } from "@/lib/public/website";
 
 import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 import { PropertyCard } from "@/components/ui/PropertyCard";
 
 export async function FeaturedProperties() {
@@ -20,30 +19,37 @@ export async function FeaturedProperties() {
   return (
     <section
       id="fastigheter"
-      className="bg-background py-16 lg:py-24"
+      aria-labelledby="featured-properties-heading"
+      className="bg-background py-10 sm:py-12 lg:py-16"
     >
       <Container>
-        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
-          <SectionHeading
-            eyebrow="Utvalda fastigheter"
-            title="Aktuella fastigheter till salu och uthyrning"
-            description="Upptäck våra fastigheter och nya möjligheter i Skåne."
-          />
+
+        {/* Section heading */}
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <h2
+            id="featured-properties-heading"
+            className="min-w-0 font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl"
+          >
+            Fastigheter till salu och uthyrning
+          </h2>
 
           <Link
             href="/fastigheter"
-            className="inline-flex shrink-0 items-center gap-2 self-start text-sm font-semibold text-primary transition-colors hover:text-primary-dark lg:self-auto"
+            className="group inline-flex shrink-0 items-center gap-2 self-start text-sm font-semibold text-primary transition-colors hover:text-accent-dark hover:underline lg:self-auto"
           >
             Se alla fastigheter
 
             <ArrowRight
               size={18}
+              strokeWidth={1.5}
               aria-hidden="true"
+              className="shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
             />
           </Link>
         </div>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Featured properties */}
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {featuredProperties.map((property) => (
             <PropertyCard
               key={property.id}
@@ -51,6 +57,7 @@ export async function FeaturedProperties() {
             />
           ))}
         </div>
+
       </Container>
     </section>
   );

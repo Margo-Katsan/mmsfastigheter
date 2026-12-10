@@ -20,8 +20,7 @@ import {
   getHomepageMetadata,
 } from "@/lib/public/seo";
 
-export async function generateMetadata():
-  Promise<Metadata> {
+export async function generateMetadata(): Promise<Metadata> {
   return getHomepageMetadata();
 }
 
@@ -57,18 +56,19 @@ function FeaturedPropertiesSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="bg-background py-16 motion-safe:animate-pulse lg:py-24"
+      className="bg-background py-10 motion-safe:animate-pulse sm:py-12 lg:py-16"
     >
       <Container>
-        <div className="space-y-4">
-          <div className="h-4 w-40 rounded bg-border" />
 
-          <div className="h-10 w-full max-w-xl rounded bg-border" />
+        {/* Section heading */}
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="h-9 w-full max-w-3xl rounded bg-border sm:h-12 lg:h-15" />
 
-          <div className="h-5 w-full max-w-md rounded bg-border" />
+          <div className="h-5 w-36 shrink-0 rounded bg-border" />
         </div>
 
-        <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        {/* Property cards */}
+        <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {Array.from({ length: 3 }).map((_, index) => (
             <div
               key={index}
@@ -90,6 +90,7 @@ function FeaturedPropertiesSkeleton() {
             </div>
           ))}
         </div>
+
       </Container>
     </section>
   );
@@ -99,18 +100,19 @@ function ProjectsSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="border-y border-border bg-surface py-16 motion-safe:animate-pulse lg:py-24"
+      className="border-y border-border bg-surface py-10 motion-safe:animate-pulse sm:py-12 lg:py-16"
     >
       <Container>
-        <div className="space-y-4">
-          <div className="h-4 w-36 rounded bg-border" />
 
-          <div className="h-10 w-full max-w-xl rounded bg-border" />
+        {/* Section heading */}
+        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
+          <div className="h-9 w-full max-w-xl rounded bg-border sm:h-12 lg:h-15" />
 
-          <div className="h-5 w-full max-w-md rounded bg-border" />
+          <div className="h-5 w-28 shrink-0 rounded bg-border" />
         </div>
 
-        <div className="mt-10 grid gap-6 lg:grid-cols-2">
+        {/* Project cards */}
+        <div className="mt-8 grid gap-6 lg:grid-cols-2">
           {Array.from({ length: 2 }).map((_, index) => (
             <div
               key={index}
@@ -132,6 +134,7 @@ function ProjectsSkeleton() {
             </div>
           ))}
         </div>
+
       </Container>
     </section>
   );
@@ -141,48 +144,76 @@ function AboutSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="bg-background py-16 motion-safe:animate-pulse lg:py-24"
+      className="bg-background py-10 motion-safe:animate-pulse sm:py-12 lg:py-16"
     >
       <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
 
-          <div className="relative pb-8 pr-6 sm:pr-10">
+          {/* Company image */}
+          <div className="relative min-w-0 pb-6 pr-5 sm:pb-8 sm:pr-8">
             <div className="aspect-[5/4] rounded-card bg-border lg:aspect-[4/5]" />
 
-            <div className="absolute right-0 bottom-0 rounded-card bg-primary px-8 py-6 sm:px-12 sm:py-8">
-              <div className="h-14 w-24 rounded bg-white/15" />
+            {/* Company heritage */}
+            <div className="absolute right-0 bottom-0 max-w-[85%] rounded-card bg-primary px-6 py-5 shadow-elevated sm:px-10 sm:py-7">
+              <div className="h-10 w-24 rounded bg-white/15 sm:h-15 sm:w-36" />
 
-              <div className="my-4 h-px w-10 bg-accent" />
+              <div className="my-3 h-px w-8 bg-accent sm:my-4 sm:w-10" />
 
-              <div className="h-4 w-28 rounded bg-white/15" />
+              <div className="h-4 w-28 max-w-full rounded bg-white/15 sm:w-36" />
             </div>
           </div>
 
-          <div className="space-y-5">
-            <div className="h-4 w-40 rounded bg-border" />
+          {/* Company information */}
+          <div className="min-w-0">
 
-            <div className="h-12 w-full rounded bg-border" />
+            {/* Eyebrow */}
+            <div className="mb-4 h-4 w-40 max-w-full rounded bg-border" />
 
-            <div className="h-12 w-4/5 rounded bg-border" />
+            {/* Heading */}
+            <div className="space-y-2">
+              <div className="h-9 w-full rounded bg-border sm:h-12 lg:h-14" />
 
-            {Array.from({ length: 6 }).map((_, index) => (
-              <div
-                key={index}
-                className="h-4 w-full rounded bg-border"
-              />
-            ))}
+              <div className="h-9 w-4/5 rounded bg-border sm:h-12 lg:h-14" />
+            </div>
 
-            <div className="h-12 w-40 rounded-button bg-border" />
+            {/* Company description */}
+            <div className="mt-5 space-y-3">
+              <div className="h-5 w-full rounded bg-border" />
 
-            <div className="mt-10 flex items-center gap-4 border-t border-border pt-8">
-              <div className="size-20 shrink-0 rounded-full bg-border" />
+              <div className="h-5 w-full rounded bg-border" />
 
-              <div className="flex-1 space-y-3">
-                <div className="h-5 w-40 max-w-full rounded bg-border" />
+              <div className="h-5 w-3/4 rounded bg-border" />
+            </div>
 
-                <div className="h-4 w-28 max-w-full rounded bg-border" />
+            {/* Development description */}
+            <div className="mt-4 space-y-3">
+              <div className="h-4 w-full rounded bg-border" />
+
+              <div className="h-4 w-full rounded bg-border" />
+
+              <div className="h-4 w-2/3 rounded bg-border" />
+            </div>
+
+            {/* About button */}
+            <div className="mt-7 h-12 w-44 rounded-button bg-border" />
+
+            {/* Project contact */}
+            <div className="mt-8 border-t border-border pt-6">
+              <div className="mb-4 h-5 w-32 rounded bg-border" />
+
+              <div className="flex items-center gap-4">
+                <div className="size-20 shrink-0 rounded-full bg-border" />
+
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="h-5 w-40 max-w-full rounded bg-border" />
+
+                  <div className="h-4 w-28 max-w-full rounded bg-border" />
+
+                  <div className="h-4 w-36 max-w-full rounded bg-border" />
+                </div>
               </div>
             </div>
+
           </div>
 
         </div>

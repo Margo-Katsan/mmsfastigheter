@@ -14,8 +14,7 @@ import {
 } from "@/lib/public/project-contact";
 
 export async function ContactCTA() {
-  const contact =
-    await getPublicProjectContact();
+  const contact = await getPublicProjectContact();
 
   const hasPhone = Boolean(
     contact?.phone?.trim() &&
@@ -29,58 +28,49 @@ export async function ContactCTA() {
   return (
     <section
       aria-labelledby="contact-cta-heading"
-      className="bg-background pb-16 lg:pb-24"
+      className="bg-background pb-10 sm:pb-12 lg:pb-16"
     >
       <Container>
-        <div className="relative isolate overflow-hidden rounded-card bg-primary px-6 py-12 sm:px-10 lg:px-16 lg:py-16">
+        <div className="rounded-card bg-primary px-6 py-10 sm:px-10 sm:py-12 lg:px-14 lg:py-14">
 
-          {/* Decorative circles */}
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-48 -right-32 size-[500px] rounded-full border border-white/10"
-          />
-
-          <div
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-32 -right-16 size-[500px] rounded-full border border-white/10"
-          />
-
-          <div className="relative grid items-center gap-8 lg:grid-cols-[1fr_auto] lg:gap-16">
+          <div className="grid items-center gap-8 lg:grid-cols-[minmax(0,1fr)_auto] lg:gap-12">
 
             {/* Content */}
-            <div className="max-w-2xl">
-              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-                Låt oss prata fastigheter
-              </p>
+            <div className="min-w-0 max-w-2xl">
+              <div
+                aria-hidden="true"
+                className="mb-5 h-px w-10 bg-accent"
+              />
 
               <h2
                 id="contact-cta-heading"
-                className="font-display text-3xl leading-tight text-white sm:text-4xl lg:text-5xl"
+                className="font-display text-3xl leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl"
               >
-                Letar du efter en fastighet eller nya möjligheter?
+                Har du frågor om våra fastigheter?
               </h2>
 
-              <p className="mt-5 max-w-xl text-base leading-relaxed text-white/75">
-                Kontakta oss för mer information om våra
-                fastigheter, lediga lokaler och pågående
-                projekt.
+              <p className="mt-4 max-w-xl text-base leading-relaxed text-white/80">
+                Hör gärna av dig om du är intresserad
+                av en ledig lokal, en fastighet till salu
+                eller något av våra projekt.
               </p>
             </div>
 
             {/* Contact actions */}
-            <div className="flex flex-wrap gap-4 lg:flex-col">
+            <div className="flex flex-wrap gap-3 lg:min-w-48 lg:flex-col">
               <Link
                 href="/kontakt"
                 className={buttonStyles({
                   size: "lg",
                   className:
-                    "bg-white text-primary hover:bg-white/90",
+                    "justify-center bg-white text-primary hover:bg-white/90",
                 })}
               >
                 Kontakta oss
 
                 <ArrowRight
                   size={18}
+                  strokeWidth={1.5}
                   aria-hidden="true"
                 />
               </Link>
@@ -92,11 +82,12 @@ export async function ContactCTA() {
                     variant: "outline",
                     size: "lg",
                     className:
-                      "border-white/30 text-white hover:bg-white/10",
+                      "justify-center border-white/40 text-white hover:bg-white/10",
                   })}
                 >
                   <Phone
                     size={17}
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
 
@@ -109,11 +100,12 @@ export async function ContactCTA() {
                     variant: "outline",
                     size: "lg",
                     className:
-                      "border-white/30 text-white hover:bg-white/10",
+                      "justify-center border-white/40 text-white hover:bg-white/10",
                   })}
                 >
                   <Mail
                     size={17}
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
 
@@ -121,6 +113,7 @@ export async function ContactCTA() {
                 </a>
               ) : null}
             </div>
+
           </div>
         </div>
       </Container>
