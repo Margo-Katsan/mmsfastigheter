@@ -8,7 +8,6 @@ import {
 } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
-import { SectionHeading } from "@/components/ui/SectionHeading";
 
 import {
   getPublicSiteSettings,
@@ -56,48 +55,69 @@ export async function CompanyServices() {
 
   return (
     <section
-      aria-label="Vår verksamhet"
-      className="border-y border-border bg-surface py-12 sm:py-16 lg:py-20"
+      aria-labelledby="company-services-heading"
+      className="border-y border-border bg-surface py-10 sm:py-12 lg:py-16"
     >
       <Container>
 
-        <SectionHeading
-          eyebrow="Vad vi gör"
-          title="Vår verksamhet"
-          description={`Tre centrala delar av vårt arbete med fastigheter${regionText}.`}
-        />
+        {/* Section introduction */}
+        <div className="grid items-end gap-4 lg:grid-cols-2 lg:gap-8">
+          <div className="min-w-0">
+            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+              Vad vi gör
+            </p>
 
-        <div className="mt-10 grid gap-8 md:grid-cols-3 lg:mt-12 lg:gap-12">
+            <h2
+              id="company-services-heading"
+              className="mt-4 font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl lg:text-5xl"
+            >
+              Vår verksamhet
+            </h2>
+          </div>
+
+          <p className="max-w-xl text-base leading-relaxed text-muted sm:text-lg lg:pb-1">
+            Tre centrala delar av vårt arbete
+            med fastigheter{regionText}.
+          </p>
+        </div>
+
+        {/* Business areas */}
+        <div className="mt-8 grid gap-8 md:grid-cols-3 lg:mt-10 lg:gap-10">
           {services.map((service) => {
             const Icon = service.icon;
 
             return (
               <article
                 key={service.id}
-                className="group flex min-w-0 flex-col border-t border-accent/60 pt-8"
+                className="group flex min-w-0 flex-col border-t border-accent/60 pt-6"
               >
-                {/* Service icon */}
-                <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
-                  <Icon
-                    size={25}
-                    strokeWidth={1.5}
-                    className="text-primary"
-                    aria-hidden="true"
-                  />
+
+                {/* Service heading */}
+                <div className="flex items-center gap-4">
+                  <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <Icon
+                      size={23}
+                      strokeWidth={1.5}
+                      className="text-primary"
+                      aria-hidden="true"
+                    />
+                  </div>
+
+                  <h3 className="min-w-0 break-words font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
+                    {service.title}
+                  </h3>
                 </div>
 
-                <h3 className="mt-5 font-display text-2xl leading-tight text-foreground sm:text-3xl">
-                  {service.title}
-                </h3>
-
-                <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-muted">
+                {/* Service description */}
+                <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-muted">
                   {service.description}
                 </p>
 
-                <div className="mt-auto pt-6">
+                {/* Service link */}
+                <div className="mt-auto pt-5">
                   <Link
                     href={service.href}
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:underline"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-accent-dark hover:underline"
                   >
                     {service.linkLabel}
 
@@ -109,6 +129,7 @@ export async function CompanyServices() {
                     />
                   </Link>
                 </div>
+
               </article>
             );
           })}

@@ -127,45 +127,56 @@ function CompanyServicesSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="border-y border-border bg-surface py-12 motion-safe:animate-pulse sm:py-16 lg:py-20"
+      className="border-y border-border bg-surface py-10 motion-safe:animate-pulse sm:py-12 lg:py-16"
     >
       <Container>
 
-        <div className="space-y-4">
+        {/* Section introduction */}
+        <div className="grid items-end gap-4 lg:grid-cols-2 lg:gap-8">
+          <div className="min-w-0">
+            <div className="h-4 w-24 rounded bg-border" />
 
-          <div className="h-4 w-24 rounded bg-border" />
+            <div className="mt-4 h-10 w-72 max-w-full rounded bg-border lg:h-12" />
+          </div>
 
-          <div className="h-10 w-72 max-w-full rounded bg-border" />
+          <div className="max-w-xl space-y-3 lg:pb-1">
+            <div className="h-5 w-full rounded bg-border" />
 
-          <div className="h-5 w-full max-w-xl rounded bg-border" />
-
+            <div className="h-5 w-3/4 rounded bg-border" />
+          </div>
         </div>
 
-        <div className="mt-10 grid gap-8 md:grid-cols-3 lg:mt-12 lg:gap-12">
-          {Array.from({ length: 3 }).map(
-            (_, index) => (
-              <div
-                key={index}
-                className="border-t border-border pt-8"
-              >
-                <div className="size-12 rounded-full bg-border" />
+        {/* Business areas */}
+        <div className="mt-8 grid gap-8 md:grid-cols-3 lg:mt-10 lg:gap-10">
+          {Array.from({ length: 3 }).map((_, index) => (
+            <div
+              key={index}
+              className="flex min-w-0 flex-col border-t border-accent/60 pt-6"
+            >
 
-                <div className="mt-5 h-8 w-32 rounded bg-border" />
+              {/* Service heading */}
+              <div className="flex items-center gap-4">
+                <div className="size-11 shrink-0 rounded-full bg-border" />
 
-                <div className="mt-3 space-y-3">
-
-                  <div className="h-4 w-full rounded bg-border" />
-
-                  <div className="h-4 w-full rounded bg-border" />
-
-                  <div className="h-4 w-3/4 rounded bg-border" />
-
-                </div>
-
-                <div className="mt-6 h-5 w-32 rounded bg-border" />
+                <div className="h-8 w-32 max-w-full rounded bg-border" />
               </div>
-            )
-          )}
+
+              {/* Service description */}
+              <div className="mt-4 space-y-3">
+                <div className="h-4 w-full rounded bg-border" />
+
+                <div className="h-4 w-full rounded bg-border" />
+
+                <div className="h-4 w-3/4 rounded bg-border" />
+              </div>
+
+              {/* Service link */}
+              <div className="mt-auto pt-5">
+                <div className="h-5 w-32 rounded bg-border" />
+              </div>
+
+            </div>
+          ))}
         </div>
 
       </Container>
