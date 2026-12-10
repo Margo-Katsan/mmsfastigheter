@@ -34,34 +34,31 @@ function AboutHeroSkeleton() {
       aria-hidden="true"
       className="bg-primary-dark motion-safe:animate-pulse"
     >
-      <Container className="pt-8 pb-12 lg:pt-10 lg:pb-16">
+      <Container className="pt-6 pb-8 sm:pt-8 sm:pb-10 lg:pt-8 lg:pb-12">
 
-        <div className="h-5 w-24 rounded bg-white/10" />
+        {/* Breadcrumbs */}
+        <div className="h-5 w-28 rounded bg-white/10" />
 
-        <div className="mx-auto mt-8 flex max-w-4xl flex-col items-center lg:mt-10">
+        {/* Introduction */}
+        <div className="mx-auto mt-6 flex max-w-4xl flex-col items-center lg:mt-8">
+          <div className="mb-3 h-4 w-40 rounded bg-white/10" />
 
-          <div className="mb-5 h-4 w-40 rounded bg-white/10" />
+          <div className="h-10 w-full max-w-2xl rounded bg-white/10 sm:h-12" />
 
-          <div className="h-12 w-full max-w-2xl rounded bg-white/10 lg:h-16" />
+          <div className="mt-4 h-5 w-full max-w-2xl rounded bg-white/10" />
 
-          <div className="mt-5 h-5 w-full max-w-2xl rounded bg-white/10" />
-
-          <div className="mt-3 h-5 w-3/4 max-w-md rounded bg-white/10" />
-
-          <div className="mt-6 h-px w-14 bg-white/20" />
-
+          <div className="mt-2 h-5 w-3/4 max-w-lg rounded bg-white/10" />
         </div>
 
-        <div className="mx-auto mt-8 w-full max-w-4xl">
-
+        {/* Architecture image */}
+        <div className="mx-auto mt-7 w-full max-w-4xl lg:mt-8">
           <div className="aspect-[4/3] rounded-card bg-white/10 sm:aspect-video lg:aspect-[2/1]" />
 
-          <div className="mt-4 flex flex-wrap justify-between gap-4">
+          <div className="mt-3 flex flex-wrap justify-between gap-x-4 gap-y-2">
             <div className="h-3 w-56 max-w-full rounded bg-white/10" />
 
             <div className="h-3 w-24 rounded bg-white/10" />
           </div>
-
         </div>
 
       </Container>
