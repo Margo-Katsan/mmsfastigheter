@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Search, SlidersHorizontal } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 import {
   publicationStatusOptions,
@@ -24,15 +25,20 @@ export function PropertyFilters({
     <form
       action="/admin/fastigheter"
       method="GET"
+      key={JSON.stringify(filters)}
       className="rounded-card border border-border bg-surface p-5"
     >
       <div className="mb-4 flex items-center gap-2 text-sm font-medium text-foreground">
-        <SlidersHorizontal size={17} />
+        <SlidersHorizontal
+          size={17}
+          aria-hidden="true"
+        />
         Sök och filtrera
       </div>
 
-      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_1fr_1fr_auto]">
-        <div className="relative">
+      <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)_auto]">
+        {/* Search */}
+        <div className="relative min-w-0">
           <Search
             size={18}
             className="absolute left-3 top-3.5 text-muted"
@@ -50,45 +56,35 @@ export function PropertyFilters({
           />
         </div>
 
-        <select
+        {/* Publication status */}
+        <CustomSelect
           name="publication"
           aria-label="Publiceringsstatus"
           defaultValue={filters.publication}
-          className={fieldClassName}
-        >
-          <option value="">
-            Alla publiceringsstatusar
-          </option>
+          options={[
+            {
+              value: "",
+              label: "Alla publiceringsstatusar",
+            },
+            ...publicationStatusOptions,
+          ]}
+          className="h-11 bg-surface"
+        />
 
-          {publicationStatusOptions.map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-            >
-              {option.label}
-            </option>
-          ))}
-        </select>
-
-        <select
+        {/* Property status */}
+        <CustomSelect
           name="status"
           aria-label="Fastighetsstatus"
           defaultValue={filters.status}
-          className={fieldClassName}
-        >
-          <option value="">
-            Alla fastighetsstatusar
-          </option>
-
-          {propertyStatusOptions.map((option) => (
-            <option
-              key={option.value}
-              value={option.value}
-            >
-              {option.label}
-            </option>
-          ))}
-        </select>
+          options={[
+            {
+              value: "",
+              label: "Alla fastighetsstatusar",
+            },
+            ...propertyStatusOptions,
+          ]}
+          className="h-11 bg-surface"
+        />
 
         <Button type="submit">
           Sök

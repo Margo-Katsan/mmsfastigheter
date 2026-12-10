@@ -23,6 +23,7 @@ import {
 import Link from "next/link";
 
 import { Button } from "@/components/ui/Button";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { ContactCard } from "@/components/ui/ContactCard";
 
 import {
@@ -346,29 +347,29 @@ export function SiteSettingsForm({
               </div>
             </div>
             <div className="mt-6 space-y-4">
-              <label htmlFor="projectContactId" className="block text-sm font-medium">
-                Ansvarig medarbetare
-              </label>
-              <select
+              <CustomSelect
                 id="projectContactId"
                 name="projectContactId"
+                label="Ansvarig medarbetare"
                 value={values.projectContactId}
+                onValueChange={(value) => changeValue("projectContactId", value)}
                 disabled={pending}
-                onChange={(event) => changeValue("projectContactId", event.target.value)}
+                options={[
+                  { value: "", label: "Företagets kontaktuppgifter" },
+                  ...(values.projectContactId && !selectedContact
+                    ? [{ value: values.projectContactId, label: "Tidigare kontaktperson (saknas)", disabled: true }]
+                    : []),
+                  ...projectContactOptions.map((member) => ({
+                    value: member.id,
+                    label: `${member.name} – ${member.role}${!member.isActive ? " (Inaktiv)" : ""}`,
+                    disabled: !member.isActive,
+                  })),
+                ]}
+                error={errors?.projectContactId?.[0]}
+                className={cn("h-11 bg-surface", invalidContact && "border-red-500")}
                 aria-invalid={Boolean(errors?.projectContactId) || invalidContact}
                 aria-describedby="project-contact-help"
-                className={cn(inputClassName, (errors?.projectContactId || invalidContact) && "border-red-500")}
-              >
-                <option value="">Företagets kontaktuppgifter</option>
-                {values.projectContactId && !selectedContact && (
-                  <option value={values.projectContactId} disabled>Tidigare kontaktperson (saknas)</option>
-                )}
-                {projectContactOptions.map((member) => (
-                  <option key={member.id} value={member.id} disabled={!member.isActive}>
-                    {member.name} – {member.role}{!member.isActive ? " (Inaktiv)" : ""}
-                  </option>
-                ))}
-              </select>
+              />
               <p id="project-contact-help" className="text-xs text-muted">
                 Endast aktiva medarbetare kan väljas. Om ingen väljs visas företagets kontaktuppgifter.
               </p>
@@ -377,9 +378,6 @@ export function SiteSettingsForm({
                   <AlertCircle size={18} className="shrink-0" aria-hidden="true" />
                   <p>Den tidigare kontaktpersonen är inte tillgänglig. Välj en aktiv medarbetare eller företagets kontaktuppgifter innan du sparar.</p>
                 </div>
-              )}
-              {errors?.projectContactId?.[0] && (
-                <p role="alert" className="text-xs text-red-600">{errors.projectContactId[0]}</p>
               )}
               <div className="rounded-card border border-border bg-background p-4">
                 <p className="mb-4 text-xs font-medium uppercase tracking-wider text-muted">Förhandsvisning</p>

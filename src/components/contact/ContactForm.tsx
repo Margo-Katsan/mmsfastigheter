@@ -22,7 +22,7 @@ import {
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import { Select } from "@/components/ui/Select";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 import { submitContact } from "@/actions/contact";
 
@@ -219,14 +219,15 @@ export function ContactForm({
           </div>
 
           {/* Dynamic property and project list */}
-          <Select
-            key={validSelectedObject}
-            name="object"
-            label="Fastighet eller projekt"
-            options={objectOptions}
-            defaultValue={validSelectedObject}
-            error={state.errors?.object?.[0]}
-          />
+<CustomSelect
+  key={`${validSelectedObject}:${turnstileVersion}:${pending}`}
+  name="object"
+  label="Fastighet eller projekt"
+  options={objectOptions}
+  defaultValue={validSelectedObject}
+  error={state.errors?.object?.[0]}
+  disabled={pending}
+/>
 
           {/* Message */}
           <Textarea

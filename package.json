@@ -20,6 +20,7 @@
     "@marsidev/react-turnstile": "^1.6.3",
     "@prisma/adapter-pg": "^7.10.1",
     "@prisma/client": "^7.10.1",
+    "@radix-ui/react-select": "^2.4.4",
     "@upstash/ratelimit": "^2.2.1",
     "@upstash/redis": "^1.41.1",
     "@vercel/blob": "^2.9.0",

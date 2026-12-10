@@ -7,11 +7,11 @@ import {
   ListFilter,
   Search,
   RotateCcw,
-  ChevronDown,
   ArrowDownUp,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 import {
   propertyTypes,
@@ -74,8 +74,11 @@ export function PropertyFilters({
     },
   ] as const;
 
+  const filterKey = JSON.stringify(filters);
+
   return (
     <form
+      key={filterKey}
       action="/fastigheter"
       method="get"
       aria-label="Filtrera fastigheter"
@@ -84,7 +87,10 @@ export function PropertyFilters({
       <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
         {filterFields.map(
           ({ name, label, icon: Icon, options }) => (
-            <div key={name}>
+            <div
+              key={name}
+              className="min-w-0"
+            >
               <label
                 htmlFor={`catalog-${name}`}
                 className="mb-2 flex items-center gap-2 text-sm font-medium text-foreground"
@@ -99,29 +105,13 @@ export function PropertyFilters({
                 {label}
               </label>
 
-              <div className="relative">
-                <select
-                  id={`catalog-${name}`}
-                  name={name}
-                  defaultValue={filters[name]}
-                  className="h-12 w-full cursor-pointer appearance-none rounded-button border border-border bg-background py-2 pr-10 pl-4 text-sm text-foreground transition-colors hover:border-primary/40"
-                >
-                  {options.map(({ label, value }) => (
-                    <option
-                      key={value}
-                      value={value}
-                    >
-                      {label}
-                    </option>
-                  ))}
-                </select>
-
-                <ChevronDown
-                  size={16}
-                  className="pointer-events-none absolute top-1/2 right-3 -translate-y-1/2 text-muted"
-                  aria-hidden="true"
-                />
-              </div>
+              <CustomSelect
+                id={`catalog-${name}`}
+                name={name}
+                options={options}
+                defaultValue={filters[name]}
+                aria-label={label}
+              />
             </div>
           )
         )}
