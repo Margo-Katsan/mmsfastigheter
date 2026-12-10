@@ -40,10 +40,10 @@ export async function CompanyStory() {
   return (
     <section
       aria-labelledby="company-story-heading"
-      className="bg-background py-12 sm:py-16 lg:py-20"
+      className="bg-background py-12 sm:py-14 lg:py-16"
     >
       <Container>
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-10">
 
           {/* Company history */}
           <div className="min-w-0">
@@ -66,15 +66,15 @@ export async function CompanyStory() {
               </span>
             </h2>
 
-            <p className="mt-6 max-w-2xl whitespace-pre-line break-words text-base leading-relaxed text-muted sm:text-lg">
+            <p className="mt-5 whitespace-pre-line break-words text-base leading-relaxed text-muted sm:text-lg">
               {settings.description}
             </p>
           </div>
 
           {/* Company facts */}
-          <div className="min-w-0 rounded-card border border-primary/10 bg-primary/5 p-6 sm:p-8">
+          <div className="min-w-0 rounded-card border border-primary/10 bg-primary/5 p-5 sm:p-6 lg:p-8">
 
-            <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+            <h3 className="font-sans text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               MMS i korthet
             </h3>
 
@@ -87,21 +87,21 @@ export async function CompanyStory() {
                     key={item.label}
                     className="flex items-center gap-4 py-4 first:pt-2 last:pb-0"
                   >
-                    <div className="flex size-11 shrink-0 items-center justify-center rounded-full bg-primary/10">
+                    <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-primary/10">
                       <Icon
-                        size={22}
+                        size={20}
                         strokeWidth={1.5}
                         className="text-primary"
                         aria-hidden="true"
                       />
                     </div>
 
-                    <div className="min-w-0">
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
                       <dt className="text-sm text-muted">
                         {item.label}
                       </dt>
 
-                      <dd className="mt-1 break-words font-display text-2xl leading-tight tracking-tight text-primary sm:text-3xl">
+                      <dd className="min-w-0 break-words font-display text-2xl leading-tight tracking-tight text-primary sm:text-3xl">
                         {item.value}
                       </dd>
                     </div>
