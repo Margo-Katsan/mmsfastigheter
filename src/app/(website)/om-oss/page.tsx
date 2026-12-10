@@ -73,34 +73,30 @@ function CompanyStorySkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="bg-background py-12 motion-safe:animate-pulse sm:py-16 lg:py-20"
+      className="bg-background py-12 motion-safe:animate-pulse sm:py-14 lg:py-16"
     >
       <Container>
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] lg:gap-12">
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-10">
 
-          {/* History */}
+          {/* Company history */}
           <div className="min-w-0">
-
             <div className="h-4 w-28 rounded bg-border" />
 
             <div className="mt-4 space-y-3">
               <div className="h-10 w-full max-w-xl rounded bg-border lg:h-12" />
 
-              <div className="h-10 w-4/5 max-w-lg rounded bg-border lg:h-12" />
+              <div className="h-10 w-4/5 rounded bg-border lg:h-12" />
             </div>
 
-            <div className="mt-6 max-w-2xl space-y-3">
+            <div className="mt-5 space-y-3">
               <div className="h-5 w-full rounded bg-border" />
 
-              <div className="h-5 w-full rounded bg-border" />
-
-              <div className="h-5 w-3/4 rounded bg-border" />
+              <div className="h-5 w-4/5 rounded bg-border" />
             </div>
-
           </div>
 
           {/* Company facts */}
-          <div className="min-w-0 rounded-card border border-primary/10 bg-primary/5 p-6 sm:p-8">
+          <div className="min-w-0 rounded-card border border-primary/10 bg-primary/5 p-5 sm:p-6 lg:p-8">
 
             <div className="h-4 w-32 rounded bg-border" />
 
@@ -111,20 +107,17 @@ function CompanyStorySkeleton() {
                     key={index}
                     className="flex items-center gap-4 py-4 first:pt-2 last:pb-0"
                   >
-                    <div className="size-11 shrink-0 rounded-full bg-border" />
+                    <div className="size-10 shrink-0 rounded-full bg-border" />
 
-                    <div className="min-w-0 flex-1 space-y-2">
-
+                    <div className="flex min-w-0 flex-1 flex-wrap items-center justify-between gap-x-4 gap-y-1">
                       <div className="h-4 w-28 max-w-full rounded bg-border" />
 
-                      <div className="h-8 w-36 max-w-full rounded bg-border" />
-
+                      <div className="h-8 w-28 max-w-full rounded bg-border" />
                     </div>
                   </div>
                 )
               )}
             </div>
-
           </div>
 
         </div>
