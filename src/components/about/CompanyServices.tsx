@@ -57,61 +57,55 @@ export async function CompanyServices() {
   return (
     <section
       aria-label="Vår verksamhet"
-      className="border-y border-border bg-surface py-16 lg:py-24"
+      className="border-y border-border bg-surface py-12 sm:py-16 lg:py-20"
     >
       <Container>
+
         <SectionHeading
           eyebrow="Vad vi gör"
           title="Vår verksamhet"
           description={`Tre centrala delar av vårt arbete med fastigheter${regionText}.`}
         />
 
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
-          {services.map((service, index) => {
+        <div className="mt-10 grid gap-8 md:grid-cols-3 lg:mt-12 lg:gap-12">
+          {services.map((service) => {
             const Icon = service.icon;
 
             return (
               <article
                 key={service.id}
-                className="group flex min-w-0 flex-col rounded-card border border-border bg-background p-6 transition-shadow hover:shadow-card sm:p-8"
+                className="group flex min-w-0 flex-col border-t border-accent/60 pt-8"
               >
-                <div className="flex items-center justify-between">
-                  <div className="flex size-14 items-center justify-center rounded-card bg-primary text-white">
-                    <Icon
-                      size={28}
-                      strokeWidth={1.5}
-                      aria-hidden="true"
-                    />
-                  </div>
-
-                  <span
+                {/* Service icon */}
+                <div className="flex size-12 items-center justify-center rounded-full bg-primary/10">
+                  <Icon
+                    size={25}
+                    strokeWidth={1.5}
+                    className="text-primary"
                     aria-hidden="true"
-                    className="font-display text-3xl text-accent"
-                  >
-                    0{index + 1}
-                  </span>
+                  />
                 </div>
 
-                <h3 className="mt-8 font-display text-3xl text-foreground">
+                <h3 className="mt-5 font-display text-2xl leading-tight text-foreground sm:text-3xl">
                   {service.title}
                 </h3>
 
-                <p className="mt-4 whitespace-pre-line break-words text-sm leading-relaxed text-muted sm:text-base">
+                <p className="mt-3 whitespace-pre-line break-words text-base leading-relaxed text-muted">
                   {service.description}
                 </p>
 
-                <div className="mt-auto pt-8">
+                <div className="mt-auto pt-6">
                   <Link
                     href={service.href}
-                    className="flex items-center justify-between gap-3 border-t border-border pt-5 text-sm font-semibold text-primary hover:underline"
+                    className="inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:underline"
                   >
                     {service.linkLabel}
 
                     <ArrowUpRight
-                      size={19}
+                      size={16}
                       strokeWidth={1.5}
                       aria-hidden="true"
-                      className="shrink-0 transition-transform motion-safe:group-hover:translate-x-1 motion-safe:group-hover:-translate-y-1"
+                      className="shrink-0 transition-transform motion-safe:group-hover:translate-x-0.5 motion-safe:group-hover:-translate-y-0.5"
                     />
                   </Link>
                 </div>
@@ -119,6 +113,7 @@ export async function CompanyServices() {
             );
           })}
         </div>
+
       </Container>
     </section>
   );
