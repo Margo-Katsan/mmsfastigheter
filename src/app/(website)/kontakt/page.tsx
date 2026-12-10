@@ -1,3 +1,13 @@
+import Link from "next/link";
+
+import {
+  Phone,
+  Mail,
+  Wrench,
+  ArrowDown,
+  ArrowUpRight,
+} from "lucide-react";
+
 import type { Metadata } from "next";
 
 import {
@@ -127,54 +137,143 @@ function ContactFormSkeleton() {
 export default function ContactPage({
   searchParams,
 }: ContactPageProps) {
+  const quickLinks = [
+    {
+      label: "Kontakta en medarbetare",
+      href: "#kontaktuppgifter",
+      icon: Phone,
+      external: false,
+    },
+    {
+      label: "Skicka en förfrågan",
+      href: "#kontaktformular",
+      icon: Mail,
+      external: false,
+    },
+    {
+      label: "Gör en felanmälan",
+      href: "/felanmalan",
+      icon: Wrench,
+      external: true,
+    },
+  ];
+
   return (
     <main className="flex-1 bg-background">
 
       {/* Page heading */}
-      <section className="border-b border-border bg-surface py-10 sm:py-14 lg:py-16">
+      <section className="border-b border-border bg-surface py-6 sm:py-8 lg:py-10">
         <Container>
           <Breadcrumbs
             items={[{ label: "Kontakt" }]}
           />
 
-          <p className="mt-10 mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-            Personlig kontakt
-          </p>
+          <div className="mt-6 grid items-start gap-8 lg:grid-cols-2 lg:gap-8">
 
-          <h1 className="max-w-4xl font-display text-4xl leading-tight text-foreground sm:text-5xl lg:text-6xl">
-            Låt oss prata fastigheter.
-          </h1>
+            {/* Introduction */}
+            <div className="min-w-0">
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
+                Personlig kontakt
+              </p>
 
-          <p className="mt-6 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
-            Har du frågor om våra fastigheter,
-            lediga lokaler eller utvecklingsprojekt?
-            Kontakta oss så hjälper vi dig vidare.
-          </p>
-        </Container>
-      </section>
+              <h1 className="font-display text-4xl leading-[1.12] tracking-tight text-foreground sm:text-4xl lg:text-5xl">
+                Låt oss prata fastigheter.
+              </h1>
 
-      {/* Contact content */}
-      <section className="py-12 lg:py-20">
-        <Container>
-          <div className="grid items-start gap-10 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+              <p className="mt-3 max-w-2xl text-base leading-relaxed text-muted sm:text-lg">
+                Har du frågor om våra fastigheter,
+                lediga lokaler eller utvecklingsprojekt?
+                Kontakta oss så hjälper vi dig vidare.
+              </p>
+            </div>
 
-            <Suspense
-              fallback={<ContactInformationSkeleton />}
-            >
-              <ContactInformation />
-            </Suspense>
+            {/* Quick contact navigation */}
+            <nav
+  aria-label="Kontaktalternativ"
+  className="min-w-0 lg:border-l lg:border-border lg:pl-8"
+>
+              <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-accent-dark">
+                Hur kan vi hjälpa dig?
+              </p>
 
-            <Suspense
-              fallback={<ContactFormSkeleton />}
-            >
-              <ContactFormSection
-                searchParams={searchParams}
-              />
-            </Suspense>
+              <ul className="divide-y divide-border border-y border-border">
+                {quickLinks.map((item) => {
+                  const Icon = item.icon;
+
+                  const DirectionIcon = item.external
+                    ? ArrowUpRight
+                    : ArrowDown;
+
+                  return (
+                    <li key={item.href}>
+                      <Link
+                        href={item.href}
+                        className="group flex items-center gap-3 py-2.5 text-primary transition-colors hover:text-accent-dark"
+                      >
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/8 transition-colors group-hover:bg-primary group-hover:text-white">
+                          <Icon
+                            size={20}
+                            strokeWidth={1.5}
+                            aria-hidden="true"
+                          />
+                        </span>
+
+                        <span className="min-w-0 flex-1 text-sm font-medium sm:text-base">
+                          {item.label}
+                        </span>
+
+                        <DirectionIcon
+                          size={18}
+                          strokeWidth={1.5}
+                          className="shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
+                          aria-hidden="true"
+                        />
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </nav>
 
           </div>
         </Container>
       </section>
+
+      {/* Contact content */}
+      <section className="py-8 sm:py-10 lg:py-12">
+        <Container>
+          <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-12">
+
+            {/* Contact information */}
+            <div
+              id="kontaktuppgifter"
+              className="min-w-0 scroll-mt-28"
+            >
+              <Suspense
+                fallback={<ContactInformationSkeleton />}
+              >
+                <ContactInformation />
+              </Suspense>
+            </div>
+
+            {/* Contact form */}
+            <div
+              id="kontaktformular"
+              className="min-w-0 scroll-mt-28"
+            >
+              <Suspense
+                fallback={<ContactFormSkeleton />}
+              >
+                <ContactFormSection
+                  searchParams={searchParams}
+                />
+              </Suspense>
+            </div>
+
+          </div>
+        </Container>
+      </section>
+
     </main>
   );
 }
