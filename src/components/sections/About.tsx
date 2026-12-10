@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, CheckCircle2 } from "lucide-react";
+
+import { ArrowRight } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
 import { ContactCard } from "@/components/ui/ContactCard";
@@ -24,23 +25,17 @@ export async function About() {
     return null;
   }
 
-  const values = [
-    "Egen fastighetsförvaltning",
-    "Långsiktig fastighetsutveckling",
-    `Lokal förankring i ${settings.region}`,
-  ];
-
   return (
     <section
       id="om-oss"
       aria-labelledby="about-heading"
-      className="bg-background py-16 lg:py-24"
+      className="bg-background py-10 sm:py-12 lg:py-16"
     >
       <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
+        <div className="grid items-center gap-8 lg:grid-cols-2 lg:gap-16">
 
-          {/* Image */}
-          <div className="relative pb-8 pr-6 sm:pr-10">
+          {/* Company image */}
+          <div className="relative min-w-0 pb-6 pr-5 sm:pb-8 sm:pr-8">
             <div className="relative aspect-[5/4] overflow-hidden rounded-card bg-primary/10 lg:aspect-[4/5]">
               <Image
                 src="/images/commercial-street.jpg"
@@ -49,72 +44,51 @@ export async function About() {
                 sizes="(max-width: 1023px) 100vw, 50vw"
                 className="object-cover"
               />
-
-              <div
-                aria-hidden="true"
-                className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent"
-              />
             </div>
 
-            {/* Floating company year */}
-            <div className="absolute right-0 bottom-0 rounded-card bg-primary px-8 py-6 text-white shadow-elevated sm:px-12 sm:py-8">
-              <p className="font-display text-5xl tracking-tight sm:text-6xl">
+            {/* Company heritage */}
+            <div className="absolute right-0 bottom-0 max-w-[85%] rounded-card bg-primary px-6 py-5 text-white shadow-elevated sm:px-10 sm:py-7">
+              <p className="font-display text-4xl leading-none tracking-tight sm:text-6xl">
                 {settings.established}
               </p>
 
-              <div className="my-4 h-px w-10 bg-accent" />
+              <div
+                aria-hidden="true"
+                className="my-3 h-px w-8 bg-accent sm:my-4 sm:w-10"
+              />
 
-              <p className="text-xs font-medium uppercase tracking-widest text-white/80">
-                Etablerat i {settings.region}
+              <p className="break-words text-[10px] font-medium uppercase tracking-widest text-white/80 sm:text-xs">
+                Etablerat{settings.region?.trim()
+                  ? ` i ${settings.region.trim()}`
+                  : ""}
               </p>
             </div>
           </div>
 
-          {/* Content */}
-          <div>
+          {/* Company information */}
+          <div className="min-w-0">
             <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
               Om {settings.companyName}
             </p>
 
             <h2
               id="about-heading"
-              className="font-display text-4xl leading-[1.15] tracking-tight text-foreground sm:text-5xl"
+              className="font-display text-3xl leading-[1.15] tracking-tight text-foreground sm:text-4xl lg:text-5xl"
             >
-              Fastigheter med ett långsiktigt perspektiv.
+              Fastighetsägare med lokal förankring.
             </h2>
 
-            <p className="mt-6 whitespace-pre-line text-base leading-relaxed text-muted sm:text-lg">
+            <p className="mt-5 whitespace-pre-line break-words text-base leading-relaxed text-muted sm:text-lg">
               {settings.description}
             </p>
 
             {settings.development?.trim() && (
-              <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-muted">
+              <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-muted">
                 {settings.development}
               </p>
             )}
 
-            {/* Company values */}
-            <ul className="mt-8 space-y-4">
-              {values.map((value) => (
-                <li
-                  key={value}
-                  className="flex items-center gap-3"
-                >
-                  <CheckCircle2
-                    size={20}
-                    strokeWidth={1.5}
-                    className="shrink-0 text-primary"
-                    aria-hidden="true"
-                  />
-
-                  <span className="text-sm font-medium text-foreground">
-                    {value}
-                  </span>
-                </li>
-              ))}
-            </ul>
-
-            <div className="mt-8">
+            <div className="mt-7">
               <Link
                 href="/om-oss"
                 className={buttonStyles({
@@ -125,22 +99,24 @@ export async function About() {
 
                 <ArrowRight
                   size={18}
+                  strokeWidth={1.5}
                   aria-hidden="true"
                 />
               </Link>
             </div>
 
-            {/* Contact */}
+            {/* Project contact */}
             {contact && (
-              <div className="mt-10 border-t border-border pt-8">
-                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
-                  Din kontakt för projekt
+              <div className="mt-8 border-t border-border pt-6">
+                <p className="mb-4 text-sm font-medium text-muted">
+                  Kontakt för projekt
                 </p>
 
                 <ContactCard {...contact} />
               </div>
             )}
           </div>
+
         </div>
       </Container>
     </section>

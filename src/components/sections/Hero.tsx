@@ -12,33 +12,37 @@ import {
   getPublicSiteSettings,
 } from "@/lib/public/site-settings";
 
-async function HeroCompanyInfo() {
+async function HeroHeading() {
   const settings = await getPublicSiteSettings();
 
-  if (!settings) {
-    return null;
-  }
+  const region = settings?.region?.trim();
+  const established = settings?.established;
 
   return (
-    <div className="mt-10 flex items-center gap-3">
-      <span className="h-px w-10 bg-accent" />
+    <h1 className="font-display text-4xl leading-[1.12] tracking-tight text-foreground sm:text-5xl xl:text-6xl">
+      Fastigheter
 
-      <span className="text-xs font-medium uppercase tracking-widest text-muted">
-        Etablerat {settings.established} · {settings.region}
-      </span>
-    </div>
+      {region && ` i ${region}`}
+
+      {established && (
+        <> sedan {established}</>
+      )}
+      .
+    </h1>
   );
 }
 
-function HeroCompanyInfoSkeleton() {
+function HeroHeadingSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="mt-10 flex items-center gap-3"
+      className="space-y-3 motion-safe:animate-pulse"
     >
-      <span className="h-px w-10 bg-accent" />
+      <div className="h-10 w-full rounded bg-border sm:h-12 xl:h-14" />
 
-      <span className="h-4 w-44 rounded bg-border motion-safe:animate-pulse" />
+      <div className="h-10 w-4/5 rounded bg-border sm:h-12 xl:h-14" />
+
+      <div className="h-10 w-3/5 rounded bg-border sm:h-12 xl:h-14" />
     </div>
   );
 }
@@ -75,22 +79,20 @@ export function Hero() {
   return (
     <section className="relative bg-background">
       <Container className="pt-10 pb-12 lg:pt-14 lg:pb-16">
-        <div className="grid items-center gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:gap-14">
+
+        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,1.05fr)] lg:gap-14">
 
           {/* Content */}
-          <div className="relative z-10">
-            <p className="mb-6 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-              Fastigheter · Projekt · Utveckling
-            </p>
-
-            <h1 className="font-display text-4xl leading-[1.12] tracking-tight text-foreground sm:text-5xl xl:text-6xl">
-              Fastigheter med värde idag och i morgon.
-            </h1>
+          <div className="relative z-10 min-w-0">
+            <Suspense fallback={<HeroHeadingSkeleton />}>
+              <HeroHeading />
+            </Suspense>
 
             <p className="mt-6 max-w-lg text-base leading-relaxed text-muted sm:text-lg">
-              Vi äger, förvaltar och utvecklar bostäder
-              och kommersiella fastigheter i Skåne
-              med ett långsiktigt perspektiv.
+              Vi äger och förvaltar bostäder och
+              kommersiella fastigheter i egen regi.
+              Vi arbetar även med bostadsprojekt
+              och fastighetsutveckling.
             </p>
 
             <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -118,13 +120,9 @@ export function Hero() {
                 Om oss
               </Link>
             </div>
-
-            <Suspense fallback={<HeroCompanyInfoSkeleton />}>
-              <HeroCompanyInfo />
-            </Suspense>
           </div>
 
-          {/* Image */}
+          {/* Architecture image */}
           <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-primary/10 lg:aspect-[5/4]">
             <Image
               src="/images/hero-building.jpg"
@@ -134,15 +132,8 @@ export function Hero() {
               sizes="(max-width: 1023px) 100vw, 50vw"
               className="object-cover"
             />
-
-            <div className="absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-transparent" />
-
-            <div className="absolute right-5 bottom-5 left-5">
-              <p className="text-xs font-medium uppercase tracking-widest text-white">
-                Fastighetsutveckling i Skåne
-              </p>
-            </div>
           </div>
+
         </div>
 
         {/* Property search */}
@@ -151,6 +142,7 @@ export function Hero() {
             <PropertySearch />
           </Suspense>
         </div>
+
       </Container>
     </section>
   );
