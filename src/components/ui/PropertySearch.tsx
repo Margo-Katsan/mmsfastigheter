@@ -3,10 +3,10 @@ import {
   Building2,
   Maximize,
   Search,
-  ChevronDown,
 } from "lucide-react";
 
 import { Button } from "@/components/ui/Button";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 import {
   propertyTypes,
@@ -22,7 +22,8 @@ import {
 } from "@/lib/property-utils";
 
 export async function PropertySearch() {
-  const properties = await getWebsiteProperties();
+  const properties =
+    await getWebsiteProperties();
 
   const propertyLocations =
     getPropertyLocationOptions(properties);
@@ -59,7 +60,7 @@ export async function PropertySearch() {
         ({ name, label, icon: Icon, options }) => (
           <div
             key={name}
-            className="flex items-center gap-4 rounded-button bg-background p-4 lg:rounded-none lg:border-r lg:border-border lg:bg-transparent lg:px-6 lg:py-2"
+            className="flex min-w-0 items-center gap-4 rounded-button bg-background p-4 lg:rounded-none lg:border-r lg:border-border lg:bg-transparent lg:px-6 lg:py-2"
           >
             <Icon
               size={23}
@@ -76,29 +77,15 @@ export async function PropertySearch() {
                 {label}
               </label>
 
-              <div className="relative mt-1">
-                <select
-                  id={`property-${name}`}
-                  name={name}
-                  defaultValue=""
-                  className="w-full cursor-pointer appearance-none bg-transparent pr-7 text-sm text-muted"
-                >
-                  {options.map(({ label, value }) => (
-                    <option
-                      key={value}
-                      value={value}
-                    >
-                      {label}
-                    </option>
-                  ))}
-                </select>
-
-                <ChevronDown
-                  size={15}
-                  className="pointer-events-none absolute top-1/2 right-0 -translate-y-1/2 text-muted"
-                  aria-hidden="true"
-                />
-              </div>
+              <CustomSelect
+                id={`property-${name}`}
+                name={name}
+                options={options}
+                defaultValue=""
+                variant="minimal"
+                aria-label={label}
+                wrapperClassName="mt-1"
+              />
             </div>
           </div>
         )

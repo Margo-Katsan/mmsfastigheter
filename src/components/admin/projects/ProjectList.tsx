@@ -12,6 +12,7 @@ import {
   Building2,
   Star,
 } from "lucide-react";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 import { getAdminProjects } from "@/lib/admin/projects";
 
@@ -147,25 +148,19 @@ export async function ProjectList({
             />
           </div>
 
-          <select
-            name="publication"
-            aria-label="Publiceringsstatus"
-            defaultValue={filters.publication}
-            className={fieldClassName}
-          >
-            <option value="">
-              Alla publiceringsstatusar
-            </option>
-
-            {publicationStatusOptions.map((option) => (
-              <option
-                key={option.value}
-                value={option.value}
-              >
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <CustomSelect
+  name="publication"
+  aria-label="Publiceringsstatus"
+  defaultValue={filters.publication}
+  options={[
+    {
+      value: "",
+      label: "Alla publiceringsstatusar",
+    },
+    ...publicationStatusOptions,
+  ]}
+  className="h-11 bg-surface"
+/>
 
           <Button type="submit">
             Sök

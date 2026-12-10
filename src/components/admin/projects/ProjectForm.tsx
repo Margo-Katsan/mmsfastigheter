@@ -2,6 +2,7 @@
 
 import { useActionState, useState } from "react";
 import Link from "next/link";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 import {
   Save,
@@ -228,30 +229,17 @@ export function ProjectForm({
               />
             </Field>
 
-            <Field
+            <CustomSelect
+              id="type"
               name="type"
               label="Projekttyp"
-              error={errors?.type}
-            >
-              <select
-                id="type"
-                name="type"
-                value={values.type}
-                onChange={(event) =>
-                  changeValue("type", event.target.value)
-                }
-                className={inputClassName}
-              >
-                {propertyTypeOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+              options={propertyTypeOptions}
+              value={values.type}
+              onValueChange={(value) => changeValue("type", value)}
+              error={errors?.type?.[0]}
+              disabled={pending}
+              className="h-11 bg-surface"
+            />
           </section>
 
           <section className={sectionClassName}>
@@ -406,33 +394,17 @@ export function ProjectForm({
               Publicering
             </h2>
 
-            <Field
+            <CustomSelect
+              id="publicationStatus"
               name="publicationStatus"
               label="Publiceringsstatus"
-              error={errors?.publicationStatus}
-            >
-              <select
-                id="publicationStatus"
-                name="publicationStatus"
-                value={values.publicationStatus}
-                onChange={(event) =>
-                  changeValue(
-                    "publicationStatus",
-                    event.target.value
-                  )
-                }
-                className={inputClassName}
-              >
-                {publicationStatusOptions.map((option) => (
-                  <option
-                    key={option.value}
-                    value={option.value}
-                  >
-                    {option.label}
-                  </option>
-                ))}
-              </select>
-            </Field>
+              options={publicationStatusOptions}
+              value={values.publicationStatus}
+              onValueChange={(value) => changeValue("publicationStatus", value)}
+              error={errors?.publicationStatus?.[0]}
+              disabled={pending}
+              className="h-11 bg-surface"
+            />
 
             <label className="flex items-start gap-3 rounded-button bg-background p-4">
               <input

@@ -11,6 +11,7 @@ import {
   Pencil,
 } from "lucide-react";
 
+import { CustomSelect } from "@/components/ui/CustomSelect";
 import { getAdminTeam } from "@/lib/admin/team";
 
 import {
@@ -135,21 +136,13 @@ export async function TeamList({
             />
           </div>
 
-          <select
-            name="status"
-            aria-label="Medarbetarstatus"
-            defaultValue={filters.status}
-            className={fieldClassName}
-          >
-            {teamStatusOptions.map((option) => (
-              <option
-                key={option.value}
-                value={option.value}
-              >
-                {option.label}
-              </option>
-            ))}
-          </select>
+          <CustomSelect
+  name="status"
+  aria-label="Medarbetarstatus"
+  defaultValue={filters.status}
+  options={teamStatusOptions}
+  className="h-11 bg-surface"
+/>
 
           <Button type="submit">
             Sök

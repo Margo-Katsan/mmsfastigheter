@@ -15,7 +15,7 @@ import {
 import { Button, buttonStyles } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
-import { Select } from "@/components/ui/Select";
+import { CustomSelect } from "@/components/ui/CustomSelect";
 
 import { ImageUpload } from "./ImageUpload";
 
@@ -203,14 +203,17 @@ function handleSubmit(formData: FormData) {
             />
 
             <div className="space-y-5">
-              <Select
-                name="category"
-                label="Typ av fel"
-                options={faultCategories}
-                defaultValue={values?.category ?? ""}
-                error={errors?.category?.[0]}
-                required
-              />
+              <CustomSelect
+  key={`${values?.category ?? ""}:${turnstileVersion}:${pending}`}
+  name="category"
+  label="Typ av fel"
+  options={faultCategories}
+  defaultValue={values?.category ?? ""}
+  placeholder="Välj typ av fel"
+  error={errors?.category?.[0]}
+  disabled={pending}
+  required
+/>
 
               <Input
                 name="subject"
