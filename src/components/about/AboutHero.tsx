@@ -1,13 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, ChevronRight } from "lucide-react";
+
+import { ChevronRight } from "lucide-react";
 
 import { Container } from "@/components/ui/Container";
-import { buttonStyles } from "@/components/ui/Button";
 
 import {
   getPublicSiteSettings,
 } from "@/lib/public/site-settings";
+
+import courtyardImage from "../../../public/images/building-courtyard.jpg";
 
 export async function AboutHero() {
   const settings = await getPublicSiteSettings();
@@ -18,7 +20,7 @@ export async function AboutHero() {
 
         {/* Breadcrumbs */}
         <nav aria-label="Brödsmulor">
-          <ol className="flex items-center gap-2 text-sm text-white/65">
+          <ol className="flex items-center gap-2 text-sm text-white/70">
             <li>
               <Link
                 href="/"
@@ -41,72 +43,57 @@ export async function AboutHero() {
           </ol>
         </nav>
 
-        <div className="mt-10 grid items-center gap-10 lg:grid-cols-2 lg:gap-16">
+        {/* Introduction */}
+        <div className="mx-auto mt-8 max-w-4xl text-center lg:mt-10">
+          <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
+            Lokal förankring
+          </p>
 
-          {/* Content */}
-          <div>
-            <p className="mb-5 text-xs font-semibold uppercase tracking-[0.2em] text-accent">
-              {settings?.companyName ?? "MMS Fastigheter"}
+          <h1 className="font-display text-4xl leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-6xl">
+            Ett långsiktigt perspektiv.
+          </h1>
 
-              {settings?.established && (
-                <> · Sedan {settings.established}</>
-              )}
-            </p>
+          <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-white/80 sm:text-lg">
+            Ett fastighetsföretag med lokal förankring
+            {settings?.region
+              ? ` i ${settings.region}`
+              : ""}
+            , med fokus på långsiktigt ägande,
+            förvaltning och utveckling.
+          </p>
 
-            <h1 className="font-display text-4xl leading-[1.12] tracking-tight text-white sm:text-5xl xl:text-6xl">
-              Vi utvecklar fastigheter med långsiktigt värde.
-            </h1>
+          <div
+            aria-hidden="true"
+            className="mx-auto mt-6 h-px w-14 bg-accent"
+          />
+        </div>
 
-            <p className="mt-6 max-w-lg whitespace-pre-line text-base leading-relaxed text-white/75 sm:text-lg">
-              Vi äger, förvaltar och utvecklar bostäder
-              och kommersiella fastigheter
-              {settings?.region
-                ? ` i ${settings.region}`
-                : ""}
-              {" "}med ett långsiktigt perspektiv.
-            </p>
-
-            <div className="mt-8">
-              <Link
-                href="/kontakt"
-                className={buttonStyles({
-                  size: "lg",
-                  className:
-                    "bg-white text-primary hover:bg-white/90 focus-visible:outline-white",
-                })}
-              >
-                Kontakta oss
-
-                <ArrowRight
-                  size={18}
-                  aria-hidden="true"
-                />
-              </Link>
-            </div>
-
-            {settings?.region && (
-              <div className="mt-10 flex items-center gap-3">
-                <span className="h-px w-10 bg-accent" />
-
-                <span className="text-xs uppercase tracking-widest text-white/60">
-                  Lokal förankring i {settings.region}
-                </span>
-              </div>
-            )}
-          </div>
-
-          {/* Architecture image */}
-          <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-primary">
+        {/* Architecture image */}
+        <figure className="mx-auto mt-8 w-full max-w-4xl">
+          <div className="relative aspect-[4/3] overflow-hidden rounded-card sm:aspect-video lg:aspect-[2/1]">
             <Image
-              src="/images/building-courtyard.jpg"
+              src={courtyardImage}
               alt="Arkitekturvisualisering av en innergård med tegelbyggnader"
               fill
               preload
-              sizes="(max-width: 1023px) 100vw, 50vw"
-              className="object-cover"
+              unoptimized
+              className="object-cover object-[50%_75%] contrast-[1.04] brightness-[1.03]"
             />
           </div>
-        </div>
+
+          <figcaption className="mt-4 flex flex-wrap items-center justify-between gap-4 text-[11px] uppercase tracking-[0.18em] text-white/65">
+            <span>
+              Arkitektur och fastighetsutveckling
+            </span>
+
+            {settings?.region && (
+              <span>
+                {settings.region}, Sverige
+              </span>
+            )}
+          </figcaption>
+        </figure>
+
       </Container>
     </section>
   );
