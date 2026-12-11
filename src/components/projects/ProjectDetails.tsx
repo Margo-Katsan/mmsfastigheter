@@ -76,10 +76,6 @@ export async function ProjectDetails({
 
   const details = [
     {
-      label: "Projekt",
-      value: project.title,
-    },
-    {
       label: "Ort",
       value: project.location,
     },
@@ -92,7 +88,7 @@ export async function ProjectDetails({
       value: propertyType,
     },
     {
-      label: "Antal lägenheter",
+      label: "Planerade lägenheter",
       value: apartmentCount,
     },
     {
@@ -102,7 +98,7 @@ export async function ProjectDetails({
   ];
 
   return (
-    <section className="bg-background pt-8 pb-16 lg:pt-12 lg:pb-24">
+    <section className="bg-background pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-16">
       <Container>
 
         {/* Breadcrumbs */}
@@ -119,7 +115,7 @@ export async function ProjectDetails({
         />
 
         {/* Main project section */}
-        <div className="mt-8 grid items-start gap-10 lg:mt-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 xl:gap-20">
+        <div className="mt-6 grid items-start gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 xl:gap-16">
 
           {/* Project illustration */}
           <div className="min-w-0">
@@ -133,7 +129,7 @@ export async function ProjectDetails({
             </div>
 
             {project.image && (
-              <p className="mt-4 text-xs leading-relaxed text-muted sm:text-sm">
+              <p className="mt-3 break-words text-xs leading-relaxed text-muted sm:text-sm">
                 Planillustration – {project.title},{" "}
                 {project.location}.
               </p>
@@ -149,11 +145,11 @@ export async function ProjectDetails({
               Pågående projekt
             </Badge>
 
-            <h1 className="break-words font-display text-3xl leading-tight text-foreground sm:text-4xl xl:text-5xl">
+            <h1 className="break-words font-display text-3xl leading-[1.15] tracking-tight text-foreground sm:text-4xl xl:text-5xl">
               {project.title}
             </h1>
 
-            <div className="mt-4 flex items-center gap-2 text-muted">
+            <div className="mt-4 flex items-center gap-2 text-base text-muted">
               <MapPin
                 size={19}
                 strokeWidth={1.5}
@@ -161,13 +157,16 @@ export async function ProjectDetails({
                 aria-hidden="true"
               />
 
-              {project.location}
-              {region ? `, ${region}` : ""}
+              <span className="min-w-0 break-words">
+                {project.location}
+                {region ? `, ${region}` : ""}
+              </span>
             </div>
 
             {/* Key facts */}
-            <dl className="mt-8 grid grid-cols-2 gap-6 border-y border-border py-7">
-              <div>
+            <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-6 sm:gap-6">
+
+              <div className="min-w-0">
                 <Building2
                   size={25}
                   strokeWidth={1.5}
@@ -176,15 +175,15 @@ export async function ProjectDetails({
                 />
 
                 <dt className="text-xs font-medium uppercase tracking-wider text-muted">
-                  Lägenheter
+                  Planerade lägenheter
                 </dt>
 
-                <dd className="mt-2 font-display text-3xl text-primary">
+                <dd className="mt-2 break-words font-display text-2xl text-primary sm:text-3xl">
                   {apartmentCount}
                 </dd>
               </div>
 
-              <div className="border-l border-border pl-6">
+              <div className="min-w-0 border-l border-border pl-4 sm:pl-6">
                 <MapPin
                   size={25}
                   strokeWidth={1.5}
@@ -196,16 +195,17 @@ export async function ProjectDetails({
                   Område
                 </dt>
 
-                <dd className="mt-2 break-words font-display text-3xl text-primary">
+                <dd className="mt-2 break-words font-display text-2xl text-primary sm:text-3xl">
                   {project.location}
                 </dd>
               </div>
+
             </dl>
 
             {/* Project contact */}
             {contact && (
-              <div className="mt-7">
-                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+              <div className="mt-6">
+                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
                   Din kontakt för projekt
                 </p>
 
@@ -213,11 +213,11 @@ export async function ProjectDetails({
               </div>
             )}
 
-            {/* CTA buttons */}
+            {/* Contact actions */}
             <div
-              className={`mt-8 grid gap-3 ${
+              className={`mt-6 grid gap-3 ${
                 hasPhone || hasEmail
-                  ? "sm:grid-cols-2"
+                  ? "sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"
                   : ""
               }`}
             >
@@ -233,6 +233,7 @@ export async function ProjectDetails({
 
                 <ArrowRight
                   size={17}
+                  strokeWidth={1.5}
                   aria-hidden="true"
                 />
               </Link>
@@ -248,6 +249,7 @@ export async function ProjectDetails({
                 >
                   <Phone
                     size={17}
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
 
@@ -264,6 +266,7 @@ export async function ProjectDetails({
                 >
                   <Mail
                     size={17}
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
 
@@ -274,53 +277,53 @@ export async function ProjectDetails({
           </div>
         </div>
 
-        {/* Description and facts */}
-        <div className="mt-16 grid items-start gap-12 border-t border-border pt-12 lg:mt-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
-          <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-              Fastighetsutveckling
-            </p>
+        {/* Project description */}
+        <div className="mt-10 grid items-start gap-8 border-t border-border pt-8 sm:mt-12 sm:pt-10 lg:mt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 xl:gap-16">
 
-            <h2 className="font-display text-3xl text-foreground sm:text-4xl">
+          {/* About the project */}
+          <div className="min-w-0">
+            <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
               Om projektet
             </h2>
 
-            <p className="mt-6 whitespace-pre-line text-base leading-relaxed text-muted sm:text-lg">
+            <p className="mt-5 whitespace-pre-line break-words text-base leading-relaxed text-muted sm:text-lg">
               {project.description}
             </p>
 
             {project.contactText && (
-              <p className="mt-5 whitespace-pre-line text-base leading-relaxed text-muted">
+              <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-muted">
                 {project.contactText}
               </p>
             )}
 
             <Link
               href="/projekt"
-              className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+              className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-accent-dark hover:underline"
             >
               <ArrowLeft
                 size={18}
+                strokeWidth={1.5}
                 aria-hidden="true"
+                className="shrink-0 transition-transform motion-safe:group-hover:-translate-x-1"
               />
 
               Tillbaka till alla projekt
             </Link>
           </div>
 
-          {/* Detailed facts */}
-          <div className="rounded-card border border-border bg-surface p-6 shadow-card sm:p-8">
-            <h2 className="font-display text-2xl text-foreground">
+          {/* Detailed information */}
+          <div className="min-w-0">
+            <h2 className="font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
               Projektinformation
             </h2>
 
-            <dl className="mt-6 divide-y divide-border">
+            <dl className="mt-5 divide-y divide-border border-y border-border">
               {details.map(({ label, value }) => (
                 <div
                   key={label}
-                  className="grid grid-cols-2 gap-4 py-4"
+                  className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 py-3.5"
                 >
-                  <dt className="text-sm text-muted">
+                  <dt className="break-words text-sm text-muted">
                     {label}
                   </dt>
 
@@ -331,6 +334,7 @@ export async function ProjectDetails({
               ))}
             </dl>
           </div>
+
         </div>
       </Container>
     </section>
