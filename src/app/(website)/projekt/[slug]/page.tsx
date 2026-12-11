@@ -79,54 +79,135 @@ function ProjectDetailsSkeleton() {
   return (
     <section
       aria-hidden="true"
-      className="motion-safe:animate-pulse bg-background py-10 sm:py-14 lg:py-20"
+      className="bg-background pt-6 pb-10 motion-safe:animate-pulse sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-16"
     >
       <Container>
-        <div className="mb-8 h-4 w-48 rounded bg-border" />
 
-        <div className="space-y-4">
-          <div className="h-4 w-32 rounded bg-border" />
+        {/* Breadcrumbs */}
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="size-4 shrink-0 rounded bg-border" />
 
-          <div className="h-12 w-full max-w-2xl rounded bg-border" />
+          <div className="h-4 w-16 rounded bg-border" />
 
-          <div className="h-5 w-48 rounded bg-border" />
+          <div className="h-4 w-20 rounded bg-border" />
+
+          <div className="h-4 w-40 max-w-full rounded bg-border" />
         </div>
 
-        <div className="mt-10 grid items-start gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14">
+        {/* Main project section */}
+        <div className="mt-6 grid items-start gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 xl:gap-16">
 
-          <div className="min-w-0 space-y-8">
+          {/* Project illustration */}
+          <div className="min-w-0">
             <div className="aspect-[4/3] overflow-hidden rounded-card border border-border bg-border" />
 
-            <div className="space-y-4">
-              <div className="h-8 w-48 rounded bg-border" />
-
-              <div className="h-4 w-full rounded bg-border" />
-
-              <div className="h-4 w-full rounded bg-border" />
-
-              <div className="h-4 w-4/5 rounded bg-border" />
-
-              <div className="h-4 w-3/5 rounded bg-border" />
-            </div>
+            <div className="mt-3 h-4 w-72 max-w-full rounded bg-border" />
           </div>
 
-          <div className="space-y-5 rounded-card border border-border bg-surface p-6 shadow-card sm:p-8">
-            <div className="h-7 w-40 rounded bg-border" />
+          {/* Project information */}
+          <div className="min-w-0">
 
-            {Array.from({ length: 4 }).map(
-              (_, index) => (
+            {/* Project status */}
+            <div className="mb-5 h-8 w-36 rounded-full border border-primary/20 bg-primary/5" />
+
+            {/* Project title */}
+            <div className="h-9 w-3/4 rounded bg-border sm:h-12 xl:h-14" />
+
+            {/* Location */}
+            <div className="mt-4 flex items-center gap-2">
+              <div className="size-5 shrink-0 rounded bg-border" />
+
+              <div className="h-5 w-32 max-w-full rounded bg-border" />
+            </div>
+
+            {/* Key facts */}
+            <div className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-6 sm:gap-6">
+
+              <div className="min-w-0">
+                <div className="mb-3 size-6 rounded bg-accent/20" />
+
+                <div className="h-4 w-40 max-w-full rounded bg-border" />
+
+                <div className="mt-2 h-8 w-20 max-w-full rounded bg-border" />
+              </div>
+
+              <div className="min-w-0 border-l border-border pl-4 sm:pl-6">
+                <div className="mb-3 size-6 rounded bg-accent/20" />
+
+                <div className="h-4 w-16 max-w-full rounded bg-border" />
+
+                <div className="mt-2 h-8 w-28 max-w-full rounded bg-border" />
+              </div>
+
+            </div>
+
+            {/* Project contact */}
+            <div className="mt-6">
+              <div className="mb-4 h-4 w-48 max-w-full rounded bg-border" />
+
+              <div className="flex items-center gap-4">
+                <div className="size-20 shrink-0 rounded-full bg-border" />
+
+                <div className="min-w-0 flex-1 space-y-3">
+                  <div className="h-5 w-36 max-w-full rounded bg-border" />
+
+                  <div className="h-4 w-28 max-w-full rounded bg-border" />
+
+                  <div className="h-4 w-32 max-w-full rounded bg-border" />
+                </div>
+
+                <div className="size-11 shrink-0 rounded-full border border-border" />
+              </div>
+            </div>
+
+            {/* Contact actions */}
+            <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2">
+              <div className="h-12 w-full rounded-button bg-primary/15" />
+
+              <div className="h-12 w-full rounded-button border border-border bg-surface" />
+            </div>
+
+          </div>
+        </div>
+
+        {/* Project description */}
+        <div className="mt-10 grid items-start gap-8 border-t border-border pt-8 sm:mt-12 sm:pt-10 lg:mt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 xl:gap-16">
+
+          {/* About the project */}
+          <div className="min-w-0">
+            <div className="h-9 w-48 max-w-full rounded bg-border sm:h-11" />
+
+            <div className="mt-5 space-y-3">
+              <div className="h-5 w-full rounded bg-border" />
+
+              <div className="h-5 w-full rounded bg-border" />
+
+              <div className="h-5 w-4/5 rounded bg-border" />
+
+              <div className="h-5 w-3/5 rounded bg-border" />
+            </div>
+
+            <div className="mt-4 h-5 w-3/4 rounded bg-border" />
+
+            <div className="mt-8 h-5 w-48 max-w-full rounded bg-border" />
+          </div>
+
+          {/* Detailed information */}
+          <div className="min-w-0">
+            <div className="h-8 w-56 max-w-full rounded bg-border sm:h-9" />
+
+            <div className="mt-5 divide-y divide-border border-y border-border">
+              {Array.from({ length: 5 }).map((_, index) => (
                 <div
                   key={index}
-                  className="flex items-center justify-between gap-4 border-b border-border pb-4"
+                  className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 py-3.5"
                 >
-                  <div className="h-4 w-24 rounded bg-border" />
+                  <div className="h-5 w-32 max-w-full rounded bg-border" />
 
-                  <div className="h-4 w-20 rounded bg-border" />
+                  <div className="ml-auto h-5 w-32 max-w-full rounded bg-border" />
                 </div>
-              )
-            )}
-
-            <div className="h-12 w-full rounded-button bg-border" />
+              ))}
+            </div>
           </div>
 
         </div>

@@ -74,10 +74,6 @@ export async function PropertyDetails({
 
   const details = [
     {
-      label: "Fastighet",
-      value: property.title,
-    },
-    {
       label: "Ort",
       value: property.location,
     },
@@ -100,7 +96,7 @@ export async function PropertyDetails({
   ];
 
   return (
-    <section className="bg-background pt-8 pb-16 lg:pt-12 lg:pb-24">
+    <section className="bg-background pt-6 pb-10 sm:pt-8 sm:pb-12 lg:pt-10 lg:pb-16">
       <Container>
 
         {/* Breadcrumbs */}
@@ -117,7 +113,7 @@ export async function PropertyDetails({
         />
 
         {/* Main property section */}
-        <div className="mt-8 grid items-start gap-10 lg:mt-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-14 xl:gap-20">
+        <div className="mt-6 grid items-start gap-8 lg:mt-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 xl:gap-16">
 
           {/* Property image */}
           <div className="min-w-0">
@@ -130,7 +126,7 @@ export async function PropertyDetails({
               />
             </div>
 
-            <div className="mt-4 flex items-center justify-between gap-4">
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
               <p className="text-xs text-muted sm:text-sm">
                 {property.title}, {property.location}
               </p>
@@ -161,13 +157,15 @@ export async function PropertyDetails({
                 aria-hidden="true"
               />
 
-              {property.location}
-              {region ? `, ${region}` : ""}
+              <span className="min-w-0 break-words">
+                {property.location}
+                {region ? `, ${region}` : ""}
+              </span>
             </div>
 
             {/* Key facts */}
-            <dl className="mt-8 grid grid-cols-2 gap-6 border-y border-border py-7">
-              <div>
+            <dl className="mt-6 grid grid-cols-2 gap-4 border-y border-border py-6 sm:gap-6">
+              <div className="min-w-0">
                 <Maximize
                   size={25}
                   strokeWidth={1.5}
@@ -179,12 +177,12 @@ export async function PropertyDetails({
                   Yta
                 </dt>
 
-                <dd className="mt-2 font-display text-2xl text-primary sm:text-3xl">
+                <dd className="mt-2 break-words font-display text-2xl text-primary sm:text-3xl">
                   {area}
                 </dd>
               </div>
 
-              <div className="border-l border-border pl-6">
+              <div className="min-w-0 border-l border-border pl-4 sm:pl-6">
                 <Building2
                   size={25}
                   strokeWidth={1.5}
@@ -196,7 +194,7 @@ export async function PropertyDetails({
                   Fastighetstyp
                 </dt>
 
-                <dd className="mt-2 text-sm font-semibold leading-relaxed text-foreground sm:text-base">
+                <dd className="mt-2 break-words text-sm font-semibold leading-relaxed text-foreground sm:text-base">
                   {propertyType}
                 </dd>
               </div>
@@ -204,8 +202,8 @@ export async function PropertyDetails({
 
             {/* Contact person */}
             {contact && (
-              <div className="mt-7">
-                <p className="mb-5 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
+              <div className="mt-6">
+                <p className="mb-4 text-xs font-semibold uppercase tracking-[0.18em] text-muted">
                   Din kontakt
                 </p>
 
@@ -213,11 +211,11 @@ export async function PropertyDetails({
               </div>
             )}
 
-            {/* CTA buttons */}
+            {/* Contact actions */}
             <div
-              className={`mt-8 grid gap-3 ${
+              className={`mt-6 grid gap-3 ${
                 hasPhone || hasEmail
-                  ? "sm:grid-cols-2"
+                  ? "sm:grid-cols-2 lg:grid-cols-1 xl:grid-cols-2"
                   : ""
               }`}
             >
@@ -233,6 +231,7 @@ export async function PropertyDetails({
 
                 <ArrowRight
                   size={17}
+                  strokeWidth={1.5}
                   aria-hidden="true"
                 />
               </Link>
@@ -248,6 +247,7 @@ export async function PropertyDetails({
                 >
                   <Phone
                     size={17}
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
 
@@ -264,6 +264,7 @@ export async function PropertyDetails({
                 >
                   <Mail
                     size={17}
+                    strokeWidth={1.5}
                     aria-hidden="true"
                   />
 
@@ -271,42 +272,37 @@ export async function PropertyDetails({
                 </a>
               ) : null}
             </div>
-
-            <p className="mt-4 text-xs leading-relaxed text-muted">
-              Kontakta oss gärna för mer information
-              om fastigheten.
-            </p>
           </div>
         </div>
 
         {/* Property description */}
-        <div className="mt-16 grid items-start gap-12 border-t border-border pt-12 lg:mt-20 lg:grid-cols-[1.15fr_0.85fr] lg:gap-20">
-          <div>
-            <p className="mb-4 text-xs font-semibold uppercase tracking-[0.2em] text-primary">
-              Objektinformation
-            </p>
+        <div className="mt-10 grid items-start gap-8 border-t border-border pt-8 sm:mt-12 sm:pt-10 lg:mt-14 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,0.85fr)] lg:gap-12 xl:gap-16">
 
-            <h2 className="font-display text-3xl leading-tight text-foreground sm:text-4xl">
+          {/* About the property */}
+          <div className="min-w-0">
+            <h2 className="font-display text-3xl leading-tight tracking-tight text-foreground sm:text-4xl">
               Om fastigheten
             </h2>
 
-            <p className="mt-6 whitespace-pre-line text-base leading-relaxed text-muted sm:text-lg">
+            <p className="mt-5 whitespace-pre-line break-words text-base leading-relaxed text-muted sm:text-lg">
               {property.description}
             </p>
 
             {property.contactText && (
-              <p className="mt-4 whitespace-pre-line text-base leading-relaxed text-muted">
+              <p className="mt-4 whitespace-pre-line break-words text-base leading-relaxed text-muted">
                 {property.contactText}
               </p>
             )}
 
             <Link
               href="/fastigheter"
-              className="mt-10 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-primary-dark hover:underline"
+              className="group mt-8 inline-flex items-center gap-2 text-sm font-semibold text-primary transition-colors hover:text-accent-dark hover:underline"
             >
               <ArrowLeft
                 size={18}
+                strokeWidth={1.5}
                 aria-hidden="true"
+                className="shrink-0 transition-transform motion-safe:group-hover:-translate-x-1"
               />
 
               Tillbaka till alla fastigheter
@@ -314,18 +310,18 @@ export async function PropertyDetails({
           </div>
 
           {/* Detailed information */}
-          <div className="rounded-card border border-border bg-surface p-6 shadow-card sm:p-8">
-            <h2 className="font-display text-2xl text-foreground">
+          <div className="min-w-0">
+            <h2 className="font-display text-2xl leading-tight tracking-tight text-foreground sm:text-3xl">
               Fastighetsinformation
             </h2>
 
-            <dl className="mt-6 divide-y divide-border">
+            <dl className="mt-5 divide-y divide-border border-y border-border">
               {details.map(({ label, value }) => (
                 <div
                   key={label}
-                  className="grid grid-cols-[1fr_1fr] gap-4 py-4"
+                  className="grid grid-cols-[minmax(0,1fr)_minmax(0,1fr)] items-start gap-4 py-3.5"
                 >
-                  <dt className="text-sm text-muted">
+                  <dt className="break-words text-sm text-muted">
                     {label}
                   </dt>
 
@@ -336,6 +332,7 @@ export async function PropertyDetails({
               ))}
             </dl>
           </div>
+
         </div>
       </Container>
     </section>
