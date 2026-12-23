@@ -147,11 +147,12 @@ export function PropertyCard({
               </p>
 
               <Link
-                href={property.href}
-                className="mt-1 inline-block text-sm font-semibold text-primary hover:underline"
-              >
-                Läs mer
-              </Link>
+  href={property.href}
+  aria-label={`Visa fastigheten i ${property.location}: ${property.title}`}
+  className="mt-1 inline-block text-sm font-semibold text-primary hover:underline"
+>
+  Visa fastigheten i {property.location}
+</Link>
             </div>
 
             <Link
