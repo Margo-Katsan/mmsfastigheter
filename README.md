@@ -191,6 +191,32 @@ When running on localhost without Redis, the local development settings in `.env
 
 The optional GitHub Actions CI workflow in `.github/workflows/ci.yml` runs dependency installation, ESLint and TypeScript checks on pull requests to `main` and pushes to `main`. It does not require production secrets, run database migrations or deploy the application. Vercel handles application deployments. Automated unit and browser tests are not yet included in this repository snapshot.
 
+## Testing
+
+The project uses Vitest for automated unit testing.
+
+Test coverage includes:
+
+- Data formatting and property filtering
+- Contact and fault report form validation
+- Authentication and two-factor authentication
+- Encryption and recovery codes
+- Turnstile verification and rate limiting
+
+Run all tests:
+
+```bash
+npm test
+```
+
+Run tests in watch mode:
+
+```bash
+npm run test:watch
+```
+
+Unit tests, ESLint and TypeScript checks are automatically executed through GitHub Actions.
+
 ## Deployment on Vercel
 
 - Connect the GitHub repository to Vercel and select Next.js as the framework.
