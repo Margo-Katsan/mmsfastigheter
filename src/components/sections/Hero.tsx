@@ -123,16 +123,22 @@ export function Hero() {
           </div>
 
           {/* Architecture image */}
-          <div className="relative aspect-[4/3] overflow-hidden rounded-card bg-primary/10 lg:aspect-[5/4]">
-            <Image
-              src="/images/hero-building.jpg"
-              alt="Arkitekturvisualisering av en fastighet med tegel- och glasfasad"
-              fill
-              preload
-              sizes="(max-width: 1023px) 100vw, 50vw"
-              className="object-cover"
-            />
-          </div>
+<div className="relative aspect-[4/3] overflow-hidden rounded-card bg-primary/10 lg:aspect-[5/4]">
+  <Image
+    src="/images/hero-building.jpg"
+    alt="Arkitekturvisualisering av en fastighet med tegel- och glasfasad"
+    fill
+    loading="eager"
+    fetchPriority="high"
+    sizes="
+      (min-width: 1280px) 610px,
+      (min-width: 1024px) calc(52.5vw - 63px),
+      (min-width: 640px) calc(100vw - 48px),
+      calc(100vw - 32px)
+    "
+    className="object-cover"
+  />
+</div>
 
         </div>
 

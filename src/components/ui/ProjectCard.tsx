@@ -57,17 +57,18 @@ export function ProjectCard({
 
         <div className="mt-auto pt-6">
           <Link
-            href={project.href}
-            className="inline-flex items-center gap-2 text-sm font-semibold text-primary"
-          >
-            Läs mer
+  href={project.href}
+  aria-label={`Visa projektet i ${project.location}: ${project.title}`}
+  className="inline-flex items-center gap-2 text-sm font-semibold text-primary hover:underline"
+>
+  Visa projektet i {project.location}
 
-            <ArrowRight
-              size={17}
-              aria-hidden="true"
-              className="transition-transform motion-safe:group-hover:translate-x-1"
-            />
-          </Link>
+  <ArrowRight
+    size={17}
+    aria-hidden="true"
+    className="shrink-0 transition-transform motion-safe:group-hover:translate-x-1"
+  />
+</Link>
         </div>
       </div>
     </article>
